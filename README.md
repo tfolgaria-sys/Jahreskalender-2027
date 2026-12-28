@@ -7,6 +7,10 @@ Interaktiver Jahreskalender 2027 mit 365 humorvollen, sarkastischen und nachdenk
 1. Repository herunterladen oder klonen.
 2. `index.html` im Browser öffnen. Es sind keine Installation, Abhängigkeiten oder Server erforderlich.
 
+## Version 2/3 – Chaos-Crew
+
+Standard: Sarkasmus-Stufe 4. Keine postalischen Sprüche. 365 individuelle Tagesmottos mit charaktertypischen Kommentaren, Stimmungswahl, versteckten Reaktionen, Vorlesefunktion (Browserstimmen) und teilbaren PNG-Spruchkarten. Mobile Monatsansicht mit Wischsteuerung und Favoritenliste.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -20,6 +24,7 @@ Interaktiver Jahreskalender 2027 mit 365 humorvollen, sarkastischen und nachdenk
 - `index.html` – Benutzeroberfläche
 - `style.css` – Gestaltung und responsive Layouts
 - `calendar.js` – Kalenderlogik, 365 Sprüche und Figurenverteilung
+- `humor.js` – Charakterkommentare, Stimmungen und Überraschungen
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
