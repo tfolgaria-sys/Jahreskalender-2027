@@ -22,7 +22,7 @@ function updateProgress(){get('progress-label').textContent=seen.size+' von 365 
 function select(i,scroll=false){
  if(!dates[i])return;buttons[selected].setAttribute('aria-pressed','false');selected=i;buttons[i].setAttribute('aria-pressed','true');const d=dates[i];let m=d.getMonth();get('weekday').textContent=d.toLocaleDateString('de-DE',{weekday:'long'});get('number').textContent=String(d.getDate()).padStart(2,'0');get('month').textContent=months[m]+' '+year;get('category').textContent=cats[m];get('category').style.background=colors[m];get('quote-text').textContent=quotes[i];get('status').textContent='';get('quote-text').classList.remove('pulse');void get('quote-text').offsetWidth;get('quote-text').classList.add('pulse');seen.add(i);save('seen',seen);updateFavorite();updateProgress();refreshSpeaker();if(scroll&&matchMedia('(max-width:720px)').matches)get('quote').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }
-get('today').addEventListener('click',()=>{if(nowIndex<0){chooseDay(today.getFullYear()<year?0:364);get('status').textContent='Heute liegt außerhalb von 2027.';get('dialog-status').textContent='Heute liegt außerhalb von 2027.'}else chooseDay(nowIndex)});
+get('today').addEventListener('click',()=>{if(nowIndex<0){chooseDay(today.getFullYear()<year?0:364);get('status').textContent='Heute liegt außerhalb von 2027.';get('dialog-status').textContent='Vorschau: Heute liegt außerhalb von 2027.'}else chooseDay(nowIndex)});
 get('random').addEventListener('click',()=>{let i=Math.floor(Math.random()*364);if(i>=selected)i++;chooseDay(i)});
 get('favorite').addEventListener('click',()=>{if(favorites.has(selected))favorites.delete(selected);else favorites.add(selected);save('favorites',favorites);updateFavorite();get('status').textContent=favorites.has(selected)?'Lieblingsspruch gemerkt.':'Aus den Lieblingssprüchen entfernt.';renderFavorites()});
 get('copy').addEventListener('click',async()=>{const str='„'+fullMotto(selected)+'“ – '+dates[selected].toLocaleDateString('de-DE');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(str);else{const el=document.createElement('textarea');el.value=str;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const ok=document.execCommand('copy');el.remove();if(!ok)throw Error('copy')}get('status').textContent='Spruch kopiert!'}catch{get('status').textContent='Kopieren nicht möglich. Markiere den Spruch zum Kopieren.'}});
@@ -40,7 +40,7 @@ function characterFor(i){return characters[(i*3+Math.floor(i/7))%characters.leng
 function portrait(target,char,mini=false){
  const crop=char.bruno?[0,0,1024,1024]:(mini?char.face:char.crop),[x,y,w,h]=crop, sourceWidth=char.bruno?1024:1034;
  const img=document.createElement('img');img.src=char.bruno?brunoImage:groupImage;img.alt=mini?'':char.name;img.style.width=(sourceWidth/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';
- if(!mini){const maxHeight=matchMedia('(max-width:600px)').matches?155:222;const maxWidth=matchMedia('(max-width:600px)').matches?174:212;const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
+ if(!mini){const mobile=matchMedia('(max-width:600px)').matches;let maxHeight=mobile?155:222,maxWidth=mobile?174:212;if(target.id==='daily-portrait'){maxWidth=Math.min(maxWidth,target.parentElement.clientWidth-8);maxHeight=Math.min(maxHeight,target.parentElement.clientHeight-8)}const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
  target.replaceChildren(img);
 }
 function refreshSpeaker(){
@@ -51,7 +51,7 @@ function fillDialog(){
  const c=characterFor(selected);get('dialog-date').textContent=dates[selected].toLocaleDateString('de-DE',{dateStyle:'full'});get('character-name').textContent=c.name;get('character-role').textContent=c.role;get('motto-bubble-label').textContent=c.name+' sagt';get('motto-message').textContent=quotes[selected];get('voice-line').textContent=voiceComment(selected);get('voice-line').hidden=!voiceComment(selected);get('egg-message').hidden=true;get('mood-select').value='';get('mood-message').hidden=true;eggTaps=0;get('motto-scene').style.setProperty('--scene',c.tint);portrait(get('character-crop'),c);get('dialog-status').textContent='';get('prev-day').disabled=selected===0;get('next-day').disabled=selected===364;updateDialogFavorite();
 }
 function updateDialogFavorite(){const active=favorites.has(selected);get('dialog-favorite').textContent=active?'♥ Gemerkt':'♡ Merken';get('dialog-favorite').setAttribute('aria-pressed',String(active));}
-function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}}
+function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;}
 function chooseDay(i){select(i,false);shownMonth=dates[i].getMonth();renderView();openMotto()}
 get('motto-dialog').addEventListener('close',()=>{document.body.style.overflow='';if('speechSynthesis' in window)speechSynthesis.cancel();get('dialog-speak').textContent='Vorlesen';});
 get('motto-dialog').addEventListener('click',e=>{if(e.target===get('motto-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
@@ -61,7 +61,7 @@ get('prev-day').addEventListener('click',()=>{if(selected>0)chooseDay(selected-1
 get('next-day').addEventListener('click',()=>{if(selected<364)chooseDay(selected+1)});
 get('dialog-favorite').addEventListener('click',()=>{get('favorite').click();updateDialogFavorite();get('dialog-status').textContent=get('status').textContent});
 get('dialog-copy').addEventListener('click',async()=>{const str='„'+fullMotto(selected)+'“ – '+dates[selected].toLocaleDateString('de-DE');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(str);else{const el=document.createElement('textarea');el.value=str;el.style.position='fixed';el.style.opacity='0';get('motto-dialog').append(el);el.select();const ok=document.execCommand('copy');el.remove();if(!ok)throw Error('copy')}get('dialog-status').textContent='Spruch kopiert!'}catch{get('dialog-status').textContent='Kopieren nicht möglich. Markiere den Spruch zum Kopieren.'}});
-addEventListener('resize',()=>{if(get('motto-dialog').open)portrait(get('character-crop'),characterFor(selected))});
+addEventListener('resize',()=>{if(get('motto-dialog').open)portrait(get('character-crop'),characterFor(selected));portrait(get('daily-portrait'),characterFor(homeIndex))});
 
 let intensity=4;
 try {const saved=Number(localStorage.getItem('chaos-sarkasmus'));if(saved>=1&&saved<=5)intensity=saved}catch{}
@@ -95,7 +95,7 @@ get('month-picker').addEventListener('change',e=>{shownMonth=Number(e.target.val
 get('month-prev').addEventListener('click',()=>{if(shownMonth>0){shownMonth--;renderView()}});
 get('month-next').addEventListener('click',()=>{if(shownMonth<11){shownMonth++;renderView()}});
 get('month-view').addEventListener('click',()=>setView('month'));get('year-view').addEventListener('click',()=>setView('year'));get('favorites-view').addEventListener('click',()=>setView('favorites'));
-get('nav-today').addEventListener('click',()=>{setView('month');get('today').click()});get('nav-calendar').addEventListener('click',()=>setView('month',true));get('nav-favorites').addEventListener('click',()=>setView('favorites',true));get('nav-random').addEventListener('click',()=>get('random').click());
+get('nav-today').addEventListener('click',()=>{shownMonth=dates[homeIndex].getMonth();setView('month');window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});get('nav-calendar').addEventListener('click',()=>setView('month',true));get('nav-favorites').addEventListener('click',()=>setView('favorites',true));get('nav-random').addEventListener('click',()=>get('random').click());
 let swipeStart=null;
 get('calendar').addEventListener('touchstart',e=>{if(e.touches.length===1)swipeStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
 get('calendar').addEventListener('touchend',e=>{if(!swipeStart||currentView!=='month')return;const t=e.changedTouches[0];const dx=t.clientX-swipeStart[0],dy=t.clientY-swipeStart[1];swipeStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){shownMonth=Math.max(0,Math.min(11,shownMonth+(dx<0?1:-1)));renderView()}},{passive:true});
@@ -111,5 +111,31 @@ async function makeShareCard(i){
  let yy=756;ctx.font=font+'px Georgia';for(const line of mainLines){ctx.fillText(line,540,yy);yy+=font+13}yy+=34;ctx.fillStyle='#526854';ctx.font='600 '+Math.max(29,font-8)+'px system-ui';for(const line of commentLines){ctx.fillText(line,540,yy);yy+=font+3}ctx.fillStyle='#526854';ctx.font='27px system-ui';ctx.fillText('Wahnsinn mit Methode · 2027',540,1304);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG')),'image/png'))
 }
 get('dialog-share').addEventListener('click',async()=>{const btn=get('dialog-share'),i=selected;btn.disabled=true;get('dialog-status').textContent='Spruchkarte wird erstellt …';try{const blob=await makeShareCard(i);const name='Chaos-Crew-2027-'+String(dates[i].getMonth()+1).padStart(2,'0')+'-'+String(dates[i].getDate()).padStart(2,'0')+'.png';const file=new File([blob],name,{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Motto des Tages'});get('dialog-status').textContent='Spruchkarte geteilt.';return}catch(e){if(e.name==='AbortError'){get('dialog-status').textContent='Teilen abgebrochen.';return}}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);get('dialog-status').textContent='Spruchkarte als PNG bereitgestellt.'}catch{get('dialog-status').textContent='Spruchkarte konnte nicht erstellt werden. Du kannst den Text kopieren.'}finally{btn.disabled=false}});
-syncIntensity();select(nowIndex>=0?nowIndex:0);renderView();
+// Startkarte zeigt das reale Tagesmotto im Kalenderjahr; außerhalb klar gekennzeichnete Vorschau.
+const homeIndex=nowIndex>=0?nowIndex:today.getFullYear()<year?0:364;
+function renderHome(){
+ const char=characterFor(homeIndex), date=dates[homeIndex];
+ get('daily-date').textContent=(nowIndex<0?'Vorschau · ':'Heute · ')+date.toLocaleDateString('de-DE',{dateStyle:'full'});
+ get('daily-subtitle').textContent=nowIndex<0?(today.getFullYear()<year?'Ein kleiner Vorgeschmack auf 2027.':'Ein letzter Blick zurück auf 2027.'):'Sonst nimmt sich der Tag noch viel zu ernst.';
+ get('daily-speaker').textContent=char.name+' wartet auf dich';
+ get('daily-home').style.setProperty('--hero-tint',char.tint);
+ portrait(get('daily-portrait'),char);
+}
+get('daily-discover').addEventListener('click',()=>{setView('month');chooseDay(homeIndex)});
+let themeOverride=null;
+try{const saved=localStorage.getItem('chaos-theme');if(saved==='light'||saved==='dark')themeOverride=saved}catch{}
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+ const dark=themeOverride?themeOverride==='dark':systemTheme.matches;
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ get('theme-toggle').setAttribute('aria-pressed',String(dark));
+ get('theme-toggle').setAttribute('aria-label',dark?'Hellmodus einschalten':'Dunkelmodus einschalten');
+ get('theme-icon').textContent=dark?'☀':'☾';
+ document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#242a30':'#f7f6f1');
+}
+get('theme-toggle').addEventListener('click',()=>{themeOverride=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('chaos-theme',themeOverride)}catch{}applyTheme()});
+if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!themeOverride)applyTheme()});
+else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!themeOverride)applyTheme()});
+shownMonth=dates[homeIndex].getMonth();
+applyTheme();renderHome();syncIntensity();select(homeIndex);renderView();
 

@@ -7,9 +7,11 @@ Interaktiver Jahreskalender 2027 mit 365 humorvollen, sarkastischen und nachdenk
 1. Repository herunterladen oder klonen.
 2. `index.html` im Browser öffnen. Es sind keine Installation, Abhängigkeiten oder Server erforderlich.
 
-## Version 2/3 – Chaos-Crew
+## Version 1–3 – Chaos-Crew
 
 Standard: Sarkasmus-Stufe 4. Keine postalischen Sprüche. 365 individuelle Tagesmottos mit charaktertypischen Kommentaren, Stimmungswahl, versteckten Reaktionen, Vorlesefunktion (Browserstimmen) und teilbaren PNG-Spruchkarten. Mobile Monatsansicht mit Wischsteuerung und Favoritenliste.
+
+iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), vollständiger Sprechblasen-Ansicht und umschaltbarem Pastell-Dunkelmodus. Die Farbauswahl wird lokal gespeichert; ohne Auswahl gilt die Systemeinstellung.
 
 ## Funktionen
 
