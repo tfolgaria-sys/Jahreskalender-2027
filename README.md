@@ -1,0 +1,26 @@
+# 365 Tage – Wahnsinn mit Methode
+
+Interaktiver Jahreskalender 2027 mit 365 humorvollen, sarkastischen und nachdenklichen Sprüchen. Bob, Trixie-Belle, Bert, Spike, Bite, Bruno und der Papagei präsentieren das Tagesmotto.
+
+## Starten
+
+1. Repository herunterladen oder klonen.
+2. `index.html` im Browser öffnen. Es sind keine Installation, Abhängigkeiten oder Server erforderlich.
+
+## Funktionen
+
+- 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
+- Animiertes Dialogfenster mit Figurenbild und Sprechblase.
+- Zufallstag, Tageswechsel, Merken und Kopieren.
+- Entdeckte Tage und Favoriten werden im lokalen Browser gespeichert.
+- Für Desktop, Tablet und Smartphone gestaltet.
+
+## Projektstruktur
+
+- `index.html` – Benutzeroberfläche
+- `style.css` – Gestaltung und responsive Layouts
+- `calendar.js` – Kalenderlogik, 365 Sprüche und Figurenverteilung
+- `assets/figuren.png` – Original-Gruppenbild
+- `assets/bruno.jpeg` – Bruno-Originalbild
+
+Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
