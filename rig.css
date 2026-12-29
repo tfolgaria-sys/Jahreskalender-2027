@@ -1,0 +1,10 @@
+/* Original artwork stays visible except during a local animated gesture. */
+.crew-rig-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.crew-rig-canvas[hidden]{display:none!important}
+.character-frame.rig-full{height:262px}
+.daily-portrait.rig-full{height:240px}
+[data-world-motion=off] .crew-rig-canvas{display:none!important}
+@media(max-width:720px){.character-frame.rig-full{height:215px;width:180px}.daily-portrait.rig-full{height:166px}}
+@media(max-width:360px){.daily-portrait.rig-full{height:147px}}
+@media(prefers-reduced-motion:reduce){.crew-rig-canvas{display:none!important}}
+

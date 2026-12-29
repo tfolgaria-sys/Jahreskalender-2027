@@ -21,6 +21,10 @@ iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), volls
 - Optionale kurze synthetisierte Soundeffekte (standardmäßig aus); Vorlesen weiterhin über die Browserstimmen.
 - Atmosphäre, Bewegung und Klang werden lokal gespeichert. Die Einstellung „Bewegung reduzieren“ des Geräts wird berücksichtigt.
 
+## Version 5 – Lebendige Figuren
+
+Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider, Ohren, Fühler, Flügel, Kiemen, Schnabel, Mimik und Brunos Windrad. Spike und Bite erscheinen in der großen Sprechblase mit deutlich mehr Körper und Flügeln. Die Figuren blinzeln in unregelmäßigen Abständen; Antippen und die Stimmungswahl lösen Gesten aus. Es ist eine 2D-Bildanimation, keine vollständige 3D-Skelettanimation oder lippensynchrone Sprachproduktion. Die Effekte respektieren Bewegungsreduktion und die Atmosphären-Einstellung.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -36,8 +40,10 @@ iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), volls
 - `calendar.js` – Kalenderlogik, 365 Sprüche und Figurenverteilung
 - `humor.js` – Charakterkommentare, Stimmungen und Überraschungen
 - `world.css`, `world.js` – saisonale Effekte, Tageslichtstimmungen und Crew-Dialoge
+- `rig.css`, `rig.js` – lokal animierte Originalporträts und Berührungsreaktionen
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+
 

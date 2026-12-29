@@ -42,6 +42,7 @@ function portrait(target,char,mini=false){
  const img=document.createElement('img');img.src=char.bruno?brunoImage:groupImage;img.alt=mini?'':char.name;img.style.width=(sourceWidth/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';
  if(!mini){const mobile=matchMedia('(max-width:600px)').matches;let maxHeight=mobile?155:222,maxWidth=mobile?174:212;if(target.id==='daily-portrait'){maxWidth=Math.min(maxWidth,target.parentElement.clientWidth-8);maxHeight=Math.min(maxHeight,target.parentElement.clientHeight-8)}const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
  target.replaceChildren(img);
+ if(!mini&&window.ChaosRig)window.ChaosRig.mount(target,char,img);
 }
 function refreshSpeaker(){
  const char=characterFor(selected);get('speaker-name').textContent=char.name;portrait(get('speaker-avatar'),char,true);
@@ -138,4 +139,5 @@ if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!t
 else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!themeOverride)applyTheme()});
 shownMonth=dates[homeIndex].getMonth();
 applyTheme();renderHome();syncIntensity();select(homeIndex);renderView();
+
 
