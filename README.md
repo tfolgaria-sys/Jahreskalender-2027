@@ -61,8 +61,8 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - Private Urlaubstage: über das Zahnrad oder einen URL-Fragment-Import. Markierungen in Türkis, Urlaubshinweis im Motto und nächster Urlaubstag. Termine bleiben im lokalen Browser; kein Google-Kalender-Zugriff durch die Website, kein persönlicher Termin im Repository. Import ist ein Snapshot, keine laufende Synchronisierung.
 - Bisherige Funktionen bleiben erhalten. Zufällige Auftritte nutzen vorhandene Bilder und CSS; keine zusätzlichen GIF-Dateien erforderlich.
 
-## Version 11 – KI-Tagesansagen und Urlaubslaune
-- Vorproduzierte Original-KI-Begrüßungen für die zehn Charaktere und vertonte Tagesmottos aus einer kompakten Audiodatei pro Sprecher, mit exakt adressierten Zeitabschnitten und Geräte-Stimme als Rückfall.
+## Version 11.1 – KI-Tagesansagen und Urlaubslaune
+- Vorproduzierte Original-KI-Begrüßungen für die zehn Charaktere und alle 365 vertonten Tagesmottos aus kompakten Audiodateien pro Sprecher, mit exakt adressierten Zeitabschnitten und Geräte-Stimme als Rückfall.
 - Urlaubszeitraum-Eingabe akzeptiert sowohl zwei vollständige Daten mit zwei Punkten als auch die Kurzschreibweise YYYY-MM-DD-MM-DD. Urlaubstage erhalten zusätzlich zum regulären Motto wechselnde humorvolle Crew-Kommentare und eine Anzeige des Urlaubstags innerhalb des jeweiligen Zeitraums. Persönliche Zeiträume bleiben privat im Browser.
 - Animerter Tagesauftritt, Freitagsjoker und Chaos-Zwischenrufe bleiben unverändert.
 
