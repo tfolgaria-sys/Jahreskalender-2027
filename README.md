@@ -32,6 +32,13 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - Mundbewegung während der laufenden Sprachwiedergabe, angenähert anhand von Wortgrenzen und einem rhythmischen Ersatz, wenn der Browser keine Wortgrenzen meldet. Kein exakter Phonem-Lippensync.
 - Start nur durch Antippen; Stopp jederzeit, automatischer Stopp beim Tageswechsel oder Schließen. Sprachfunktionen sind geräteabhängig; kein externer API-Schlüssel und keine fest vorproduzierten KI-Stimmen.
 
+## Version 7 – Chaos-Album und Zahnradmenü
+
+- Atmosphärenanimationen und kurze Soundeffekte sind anfangs eingeschaltet; Audio erst nach einem geeigneten Antippen. Einmalige Übernahme der neuen Standardwerte, danach bleiben persönliche Einstellungen gespeichert.
+- Ein gemeinsames Zahnradmenü für Jahreszeit, Tageslicht, Bewegung, Sound, Charakterstimmen, Farbschema und Sarkasmus.
+- Sammelalbum mit sieben Originalfiguren, zwölf versteckten Monatssternen, neun Erfolgen und vier freischaltbaren Accessoires (kleine Abzeichen am Figurenbild).
+- „Fang Bruno!“ – ein 15-Sekunden-Reaktionsspiel mit lokalem Rekord. Kein Konto, keine Käufe, keine externe Speicherung.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -49,10 +56,12 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - `world.css`, `world.js` – saisonale Effekte, Tageslichtstimmungen und Crew-Dialoge
 - `rig.css`, `rig.js` – lokal animierte Originalporträts und Berührungsreaktionen
 - `voice.css`, `voice.js` – Stimmenauswahl, Sprachausgabe, Stimmproben und Crew-Dialoge
+- `crew.css`, `crew.js` – Zahnradmenü, Sammelalbum, Erfolge und Minispiel
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+
 
 
 

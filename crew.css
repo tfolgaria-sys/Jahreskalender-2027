@@ -1,0 +1,58 @@
+
+/* Unified settings and playful collection, touch-friendly on phones. */
+.gear-button{width:46px;height:46px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:26px;line-height:1;cursor:pointer}
+.gear-button:hover{background:#e8eee1}.crew-desktop-album{min-height:44px}
+[data-theme=dark] .gear-button{color:var(--ink);background:#3b444b;border-color:#53616a}
+dialog.crew-panel{padding:0;width:min(680px,calc(100% - 28px));max-width:680px;max-height:calc(100dvh - 28px);border:1px solid var(--line);border-radius:25px;background:#f9f8f3;color:var(--ink);box-shadow:0 12px 70px #26392b50;overflow-y:auto;overscroll-behavior:contain}
+dialog.crew-panel::backdrop{background:#26332c73;backdrop-filter:blur(4px)}
+.crew-panel-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;background:#f9f8f3;border-bottom:1px solid var(--line)}
+.crew-panel-header h2{font:400 29px/1.1 Georgia,serif;margin:0;letter-spacing:-.03em}.crew-panel-header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.crew-panel-body{padding:18px 22px 24px;display:grid;gap:14px}
+.crew-panel-body .world-settings,.crew-panel-body .voice-settings{margin:0}
+.crew-panel-body .settings-card{margin:0}
+.settings-theme{display:flex;align-items:center;justify-content:space-between;background:#ffffffb8;border:1px solid var(--line);border-radius:18px;padding:10px 15px}
+.settings-theme small{display:block;color:var(--muted);font-size:12px}.crew-muted{font-size:13px;color:var(--muted);margin:7px 0 0;line-height:1.45}
+.crew-collection{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0}
+.crew-collection h3{margin:0 0 10px;font:400 24px/1.2 Georgia,serif;letter-spacing:-.025em}
+.crew-progress{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:13px}
+.crew-album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.crew-sticker{padding:10px 8px;border:1px solid #fff9;border-radius:16px;background:var(--sticker,#e9e1f6);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;color:#29352f}
+.crew-sticker .crew-sticker-image,.crew-game-face{width:82px;height:82px;background:#fff;border-radius:16px;position:relative;overflow:hidden;flex-shrink:0}
+.crew-sticker-image img,.crew-game-face img{position:absolute;max-width:none;display:block;pointer-events:none}
+.crew-sticker strong{font-size:13px;font-weight:750;text-align:center;overflow-wrap:anywhere}
+.crew-sticker small{font-size:11px;color:#526357}.crew-sticker.locked .crew-sticker-image{filter:grayscale(1);opacity:.28}.crew-sticker.locked{background:#e8e8e4;color:#59625d}
+.crew-sticker select{width:100%;min-width:0;min-height:44px;background:#ffffffce;color:#29352f;border:1px solid #d5dad1;border-radius:10px;padding:6px;font:inherit;font-size:12px}
+.crew-stars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.crew-star{text-align:center;border-radius:12px;background:#eeeae3;padding:9px 3px;font-size:12px;color:#5d645e}
+.crew-star span{display:block;font-size:23px;line-height:1.3}.crew-star.found{background:#f8e8b8;color:#5d4728}
+.crew-achievements{display:grid;gap:8px}
+.crew-achievement{display:grid;grid-template-columns:39px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:13px;color:var(--ink)}
+.crew-achievement.is-unlocked{background:#e7efdf;border-color:#cddfc7}.crew-achievement .achievement-icon{font-size:25px;text-align:center}.crew-achievement strong{display:block;font-size:14px}.crew-achievement small{display:block;font-size:12px;color:var(--muted);line-height:1.3}.crew-achievement .achievement-check{font-size:18px}
+.crew-game-stats{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap;padding:9px;background:#efe9f5;border-radius:12px;color:#3d3549;margin:12px 0}
+.crew-game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:380px;margin:0 auto 13px}
+.crew-game-tile{min-height:72px;aspect-ratio:1;border:1px solid #e1d8e8;border-radius:14px;background:#f5edf7;display:grid;place-items:center;padding:3px;cursor:pointer;min-width:0}
+.crew-game-tile:disabled{opacity:.55;cursor:default}.crew-game-tile.active{background:#f8e7c2;border-color:#e2bf76}.crew-game-face{width:min(70px,100%);height:auto;aspect-ratio:1;border-radius:12px}
+#crew-game-start{width:100%;min-height:48px}
+.crew-treasure-row{padding:10px 24px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fbefcf;color:#504221}
+.crew-treasure-row .action{background:#fff8e4;color:#504221;border-color:#e7d19a}.crew-treasure-row span{font-size:13px}
+.character-frame,.daily-portrait{position:relative}
+.crew-accessory{position:absolute;right:4px;top:4px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:21px;line-height:1;background:#fff3d4;border:1px solid #e5cc98;box-shadow:0 3px 8px #43382320;pointer-events:none}
+[data-theme=dark] dialog.crew-panel,[data-theme=dark] .crew-panel-header{background:#2c353d;color:var(--ink)}
+[data-theme=dark] .crew-collection,[data-theme=dark] .settings-theme{background:#303941;border-color:#48525a}
+[data-theme=dark] .crew-achievement.is-unlocked{background:#435a50;border-color:#587464}
+[data-theme=dark] .crew-star{background:#414b54;color:#e3e9e4}
+[data-theme=dark] .crew-star.found{background:#725c35;color:#fff4d2}
+[data-theme=dark] .crew-game-tile{background:#424c56;border-color:#5a6671}
+[data-theme=dark] .crew-game-tile.active{background:#806a41;border-color:#c7a86f}
+[data-theme=dark] .crew-game-stats{background:#4b465a;color:#eee8f2}
+[data-theme=dark] .crew-treasure-row{background:#594b34;color:#fff0d3}
+@media(max-width:720px){
+ .crew-desktop-album{display:none}.gear-button{width:44px;height:44px}
+ .phone-nav button{font-size:11px;min-width:0}
+ dialog.crew-panel[open]{margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:0 0 env(safe-area-inset-bottom)}
+ .crew-panel-header{padding:13px 15px;padding-top:max(13px,env(safe-area-inset-top))}.crew-panel-header h2{font-size:26px}
+ .crew-panel-body{padding:12px 14px 20px;gap:12px}
+ .crew-collection{padding:13px}.crew-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .crew-treasure-row{padding:10px 15px}.crew-game-tile{min-height:66px}
+}
+

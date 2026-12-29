@@ -8,18 +8,20 @@
  const lightNames={morning:'· Sonnenaufgang',day:'· Tageslicht',evening:'· Sonnenuntergang',night:'· Sternennacht'};
  const seasonFor=m=>m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter';
  const lightFor=h=>h>=5&&h<9?'morning':h>=9&&h<17?'day':h>=17&&h<21?'evening':'night';
- const defaults={season:'auto',light:'auto',motion:true,sound:false};
+ const defaults={season:'auto',light:'auto',motion:true,sound:true};
  let prefs={...defaults};
  try {
-  const saved=JSON.parse(localStorage.getItem('chaos-world-v4')||'{}');
+  const stored=localStorage.getItem('chaos-world-v7');
+  const saved=JSON.parse(stored||localStorage.getItem('chaos-world-v4')||'{}');
   if(saved&&typeof saved==='object'){
    if(saved.season==='auto'||Object.hasOwn(seasonNames,saved.season))prefs.season=saved.season;
    if(saved.light==='auto'||Object.hasOwn(lightNames,saved.light))prefs.light=saved.light;
-   if(typeof saved.motion==='boolean')prefs.motion=saved.motion;
-   if(typeof saved.sound==='boolean')prefs.sound=saved.sound;
+   if(stored&&typeof saved.motion==='boolean')prefs.motion=saved.motion;
+   if(stored&&typeof saved.sound==='boolean')prefs.sound=saved.sound;
   }
  }catch{}
- function persist(){try{localStorage.setItem('chaos-world-v4',JSON.stringify(prefs))}catch{}}
+ function persist(){try{localStorage.setItem('chaos-world-v7',JSON.stringify(prefs))}catch{}}
+ persist(); // Once on v7: effects enabled, subsequent choices preserved.
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const mobile=matchMedia('(max-width:720px)');
  const fields={season:el('world-season'),light:el('world-light'),motion:el('world-motion'),sound:el('world-sound')};
@@ -143,7 +145,7 @@
  });
  document.addEventListener('click',e=>{
   if(e.target.closest('#character-frame'))fx('figure');
-  else if(e.target.closest('.day,#daily-discover,#prev-day,#next-day,#world-banter,#nav-random,#random,#today'))fx('pop');
+  else if(e.target.closest('.day,#daily-discover,#prev-day,#next-day,#world-banter,#nav-random,#random,#today,#settings-open,#crew-album-open,#nav-album,#crew-treasure,#crew-game-start,.crew-game-tile'))fx('pop');
   refresh();
  });
  document.addEventListener('change',e=>{if(e.target===el('month-picker'))refresh()});
@@ -155,4 +157,5 @@
  setInterval(()=>{if(!document.hidden)refresh()},60000);
  refresh();
 })();
+
 
