@@ -82,7 +82,7 @@
   activeLine=null;
  }
  function stop(message=''){
-  const prior=mode;++generation;clearTimeout(watchdog);watchdog=0;
+  const prior=mode;++generation;clearTimeout(watchdog);watchdog=0;window.ChaosNarration?.stop();
   if(recorded){recorded.pause();recorded.onended=null;recorded.onerror=null;recorded=null}
   clearActive();mode=null;utterances=[];
   el('voice-banter-stage').hidden=true;syncButtons();
@@ -139,22 +139,47 @@
    for(const u of utterances)synth.speak(u);
   }catch{stop('Die Sprachwiedergabe konnte nicht gestartet werden.')}
  }
- function toggleMotto(){if(pendingDay){playDay();return}if(mode==='auto'){stop();return}const name=characterFor(selected).name;startQueue([{name,text:fullMotto(selected)}],'motto')}
+ function toggleMotto(){if(pendingDay){playDay();return}if(mode==='auto'||mode==='motto'){stop();return}
+  const name=characterFor(selected).name;
+  if(tryNarration(name,selected,'motto',false))return;
+  startQueue([{name,text:fullMotto(selected)}],'motto')
+ }
  function stopDialog(){pendingDay=false;if(mode)stop();else syncButtons()}
  function animateEntry(){
   const scene=el('motto-scene');scene.classList.remove('comic-entry');void scene.offsetWidth;scene.classList.add('comic-entry');
   window.ChaosRig?.react(el('character-crop'),'entrance');
  }
  function banterItems(){return [...el('world-banter-lines').children].map((line,i)=>({name:line.querySelector('b')?.textContent?.trim(),text:line.querySelector('span:last-child')?.textContent?.trim().replace(/^[„“"]|[„“"]$/g,''),kind:'banter',lineIndex:i})).filter(item=>profiles[item.name]&&item.text)}
+ function greetingFor(name){return name==='Meike'?'Was gibbet es?! Freitag frei!':'Was gibbet es?!'}
+ function localHolidayReply(i,name){const text=window.ChaosHoliday?.reply(i);return text?[{name,text,kind:'motto'}]:[]}
+ function tryNarration(name,i,kind,withGreeting){
+  const n=window.ChaosNarration;if(style!=='natural'||!n?.capable())return false;
+  const d=dates[i],date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const g=withGreeting?n.cueFor('greeting',name):null,m=n.cueFor(date,name);
+  if(!g&&!m)return false;
+  const tail=kind==='auto'?[...localHolidayReply(i,name),...banterItems()]:voiceComment(i)?[{name,text:voiceComment(i),kind:'motto'}]:[];
+  const fallback=[...(withGreeting?[{name,text:greetingFor(name),kind:'intro'}]:[]),{name,text:quotes[i],kind:'motto'},...tail];
+  const remaining=[...(withGreeting&&!g?[{name,text:greetingFor(name),kind:'intro'}]:[]),...(!m?[{name,text:quotes[i],kind:'motto'}]:[]),...tail];
+  // Never play the motto before a missing greeting; fallback to the old sequence for that case.
+  if(withGreeting&&!g)return false;
+  stop();mode=kind;const token=generation;syncButtons();writeStatus(kind,'KI-Stimme …');deadline(token,45000);
+  n.play([g,m].filter(Boolean),cue=>{if(token===generation)activate({name},cue.key==='greeting'?'intro':'motto',0)}).then(ok=>{
+   if(token!==generation)return;
+   stop();const items=ok?remaining:fallback;
+   if(supported&&items.length)startQueue(items,kind);else writeStatus(kind,ok?'Wiedergabe beendet.':'KI-Stimme konnte nicht gestartet werden.');
+  });
+  return true;
+ }
  function playDay(){
-  pendingDay=false;syncButtons();if(!auto||!el('world-sound').checked||!supported)return;
-  const name=characterFor(selected).name,greeting=name==='Meike'?'Was gibbet es?! Freitag frei!':'Was gibbet es?!';
-  startQueue([{name,text:greeting,kind:'intro'},{name,text:quotes[selected],kind:'motto'},...banterItems()],'auto');
+  pendingDay=false;syncButtons();if(!auto||!el('world-sound').checked)return;
+  const name=characterFor(selected).name;
+  if(tryNarration(name,selected,'auto',true))return;
+  if(supported)startQueue([{name,text:greetingFor(name),kind:'intro'},{name,text:quotes[selected],kind:'motto'},...localHolidayReply(selected,name),...banterItems()],'auto');
  }
  function openDay(automatic=false){
   welcomed=true;window.ChaosWorld?.refresh();animateEntry();syncBanter();
   el('motto-scene').querySelector('.comic-greeting span').textContent=characterFor(selected).name==='Meike'?'Freitag frei! Was gibbet es?':'Was gibbet es?';
-  if(!auto||!el('world-sound').checked||!supported)return;
+  if(!auto||!el('world-sound').checked||(!supported&&!window.ChaosNarration?.capable()))return;
   if(automatic){pendingDay=true;syncButtons();return}
   playDay();
  }
@@ -193,16 +218,19 @@
  new MutationObserver(syncBanter).observe(lines,{attributes:true,attributeFilter:['hidden'],childList:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)stop()});
  if(supported){if(synth.addEventListener)synth.addEventListener('voiceschanged',updateVoices);else synth.onvoiceschanged=updateVoices}
- else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.banter.disabled=true;controls.motto.disabled=true}
+ else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.banter.disabled=true;controls.motto.disabled=!window.ChaosNarration?.capable()}
  el('motto-scene').addEventListener('click',()=>{if(pendingDay)playDay()});
  document.addEventListener('click',e=>{
   if(el('settings-dialog').open||el('crew-album').open){if(mode==='home'||mode==='surprise')stop();return}
   if(welcomed||el('motto-dialog').open||!auto||!supported||!el('world-sound').checked)return;
-  welcomed=true;startQueue([{name:characterFor(homeIndex).name,text:'Was gibbet es?!',kind:'home'}],'home');
+  welcomed=true;const name=characterFor(homeIndex).name,n=window.ChaosNarration,cue=style==='natural'&&n?.capable()?n.cueFor('greeting',name):null;
+  if(!cue){startQueue([{name,text:'Was gibbet es?!',kind:'home'}],'home');return}
+  stop();mode='home';const token=generation;deadline(token,15000);n.play([cue],()=>{if(token===generation)activate({name},'home',0)}).then(ok=>{if(token!==generation)return;stop();if(!ok&&supported)startQueue([{name,text:'Was gibbet es?!',kind:'home'}],'home')});
  });
  updateVoices();syncProfile();syncButtons();syncBanter();
  const home=el('daily-home');home.classList.add('comic-home-entry');window.ChaosRig?.react(el('daily-portrait'),'entrance');
 })();
+
 
 
 

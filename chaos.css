@@ -19,3 +19,9 @@
 [data-theme=dark] .chaos-settings select,[data-theme=dark] .chaos-settings textarea{background:#303941;color:#f1eee8}
 @media(min-width:721px){.chaos-cameo{bottom:24px}}
 @media(prefers-reduced-motion:reduce){.chaos-cameo,.chaos-face{animation:none!important}}
+
+
+.holiday-motto strong{display:block;color:#245a54;font-size:13px;font-weight:800;letter-spacing:.01em}
+.holiday-motto p{margin:4px 0 0;font-size:15px;font-weight:650;line-height:1.4}
+.holiday-scene .character-frame{box-shadow:0 0 0 3px #8bd5c4aa,0 8px 26px #367e7160}
+[data-world-motion=on] .holiday-scene .comic-greeting i{animation:partySpark 1s ease-in-out 4}
