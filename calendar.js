@@ -34,10 +34,18 @@ const characters=[
  {name:"Spike",role:"Der spitze Kommentator",tint:"#e9e1f6",crop:[557,53,205,246],face:[566,119,187,187]},
  {name:"Bite",role:"Der charmante Zyniker",tint:"#f4eac5",crop:[781,82,199,237],face:[789,150,182,182]},
  {name:"Bruno",role:"Der kleine Chaos-Boss",tint:"#f7e1c4",bruno:true},
- {name:"Papagei",role:"Der freche Beobachter",tint:"#d8ece6",crop:[321,175,67,113],face:[328,181,54,54]}
+ {name:"Papagei",role:"Der freche Beobachter",tint:"#d8ece6",crop:[321,175,67,113],face:[328,181,54,54]},
+ {name:"Diego",role:"Der fröhliche Käse-Hai",tint:"#d8eef6",asset:"assets/haie.jpg",crop:[70,42,480,326]},
+ {name:"Rico",role:"Der neugierige Hammerhai",tint:"#e1e4f6",asset:"assets/haie.jpg",crop:[1875,35,450,334]},
+ {name:"Meike",role:"Stimmungsmeike · Freitags-Joker",tint:"#f6d5eb",asset:"assets/meike.jpg",crop:[0,0,1199,1312]}
 ];
-function characterFor(i){return characters[(i*3+Math.floor(i/7))%characters.length]}
+function characterIndexFor(i){if(dates[i].getDay()===5)return 9;if(i%9===2)return 7;if(i%9===5)return 8;return (i*3+Math.floor(i/7))%7}
+function characterFor(i){return characters[characterIndexFor(i)]}
+let fridayNumber=0;dates.forEach((d,i)=>{if(d.getDay()===5){quotes[i]=fridayMottos[fridayNumber++];buttons[i].classList.add('friday-joker');buttons[i].title='Stimmungsmeike – freier Freitag'}});
 function portrait(target,char,mini=false){
+ window.ChaosExtras?.unmount(target);
+ if(char.asset&&window.ChaosExtras?.mount(target,char,mini))return;
+
  const crop=char.bruno?[0,0,1024,1024]:(mini?char.face:char.crop),[x,y,w,h]=crop, sourceWidth=char.bruno?1024:1034;
  const img=document.createElement('img');img.src=char.bruno?brunoImage:groupImage;img.alt=mini?'':char.name;img.style.width=(sourceWidth/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';
  if(!mini){const mobile=matchMedia('(max-width:600px)').matches;let maxHeight=mobile?155:222,maxWidth=mobile?174:212;if(target.id==='daily-portrait'||target.id==='voice-banter-portrait'){maxWidth=Math.min(maxWidth,target.parentElement.clientWidth-8);maxHeight=Math.min(maxHeight,target.parentElement.clientHeight-8)}const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
@@ -50,10 +58,10 @@ function refreshSpeaker(){
 }
 function fillDialog(){
  if(window.ChaosVoice)window.ChaosVoice.stopDialog();
- const c=characterFor(selected);get('dialog-date').textContent=dates[selected].toLocaleDateString('de-DE',{dateStyle:'full'});get('character-name').textContent=c.name;get('character-role').textContent=c.role;get('motto-bubble-label').textContent=c.name+' sagt';get('motto-message').textContent=quotes[selected];get('voice-line').textContent=voiceComment(selected);get('voice-line').hidden=!voiceComment(selected);get('egg-message').hidden=true;get('mood-select').value='';get('mood-message').hidden=true;eggTaps=0;get('motto-scene').style.setProperty('--scene',c.tint);portrait(get('character-crop'),c);get('dialog-status').textContent='';get('prev-day').disabled=selected===0;get('next-day').disabled=selected===364;updateDialogFavorite();
+ const c=characterFor(selected);get('dialog-date').textContent=dates[selected].toLocaleDateString('de-DE',{dateStyle:'full'});get('character-name').textContent=c.name;get('character-role').textContent=c.role;get('motto-bubble-label').textContent=c.name+' sagt';get('motto-message').textContent=quotes[selected];get('voice-line').textContent=voiceComment(selected);get('voice-line').hidden=!voiceComment(selected);get('egg-message').hidden=true;get('mood-select').value='';get('mood-message').hidden=true;eggTaps=0;get('motto-scene').style.setProperty('--scene',c.tint);get('motto-scene').classList.toggle('friday-party',c.name==='Meike');portrait(get('character-crop'),c);get('dialog-status').textContent='';get('prev-day').disabled=selected===0;get('next-day').disabled=selected===364;updateDialogFavorite();
 }
 function updateDialogFavorite(){const active=favorites.has(selected);get('dialog-favorite').textContent=active?'♥ Gemerkt':'♡ Merken';get('dialog-favorite').setAttribute('aria-pressed',String(active));}
-function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;window.ChaosVoice?.openDay();}
+function openMotto(automatic=false){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;window.ChaosVoice?.openDay(automatic===true);}
 function chooseDay(i){select(i,false);shownMonth=dates[i].getMonth();renderView();openMotto()}
 get('motto-dialog').addEventListener('close',()=>{document.body.style.overflow='';if(window.ChaosVoice)window.ChaosVoice.stopDialog();else if('speechSynthesis' in window)speechSynthesis.cancel();get('dialog-speak').textContent='Vorlesen';});
 get('motto-dialog').addEventListener('click',e=>{if(e.target===get('motto-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
@@ -68,7 +76,7 @@ addEventListener('resize',()=>{if(get('motto-dialog').open)portrait(get('charact
 let intensity=4;
 try {const saved=Number(localStorage.getItem('chaos-sarkasmus'));if(saved>=1&&saved<=5)intensity=saved}catch{}
 let eggTaps=0, shownMonth=nowIndex>=0?today.getMonth():0, currentView=matchMedia('(max-width:720px)').matches?'month':'year';
-const characterIndex=i=>(i*3+Math.floor(i/7))%characters.length;
+const characterIndex=characterIndexFor;
 function voiceComment(i){
  if(intensity===1)return '';
  const c=characterIndex(i), rank=Math.floor(i/7), lines=characterComments[c];
@@ -106,7 +114,7 @@ get('mood-select').addEventListener('change',e=>{const k=e.target.value;get('moo
 get('dialog-speak').addEventListener('click',()=>{if(window.ChaosVoice)window.ChaosVoice.toggleMotto();else get('dialog-status').textContent='Vorlesen konnte nicht geladen werden.'});
 function wrapped(ctx,str,max){let line='',lines=[];for(const word of str.split(/\s+/)){const next=line?line+' '+word:word;if(ctx.measureText(next).width>max&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines}
 async function makeShareCard(i){
- const c=characterFor(i);const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');const image=new Image();image.src=c.bruno?brunoImage:groupImage;await image.decode();
+ const c=characterFor(i);const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');const image=new Image();image.src=c.asset||(c.bruno?brunoImage:groupImage);await image.decode();
  ctx.fillStyle=c.tint;ctx.fillRect(0,0,1080,1350);ctx.fillStyle='#29352f';ctx.font='600 35px system-ui';ctx.textAlign='center';ctx.fillText('365 TAGE · DIE CHAOS-CREW',540,85);ctx.font='32px system-ui';ctx.fillText(dates[i].toLocaleDateString('de-DE',{dateStyle:'full'}),540,138);
  const crop=c.bruno?[0,0,1024,1024]:c.crop,[x,y,w,h]=crop,scale=Math.min(440/w,395/h),dw=w*scale,dh=h*scale;ctx.fillStyle='#fff';ctx.fillRect(310,175,460,410);ctx.drawImage(image,x,y,w,h,540-dw/2,380-dh/2,dw,dh);ctx.fillStyle='#29352f';ctx.font='bold 43px Georgia';ctx.fillText(c.name+' sagt:',540,641);
  ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(65,679,950,565,38);ctx.fill();ctx.fillStyle='#29352f';let font=44;let mainLines=[],commentLines=[];const comment=voiceComment(i);do{ctx.font=font+'px Georgia';mainLines=wrapped(ctx,quotes[i],840);ctx.font='600 '+Math.max(29,font-8)+'px system-ui';commentLines=wrapped(ctx,comment,840);if(mainLines.length*(font+13)+commentLines.length*(font+3)+60<=460)break;font-=2}while(font>28);
@@ -119,7 +127,7 @@ function renderHome(){
  const char=characterFor(homeIndex), date=dates[homeIndex];
  get('daily-date').textContent=(nowIndex<0?'Vorschau · ':'Heute · ')+date.toLocaleDateString('de-DE',{dateStyle:'full'});
  get('daily-subtitle').textContent=nowIndex<0?(today.getFullYear()<year?'Ein kleiner Vorgeschmack auf 2027.':'Ein letzter Blick zurück auf 2027.'):'Sonst nimmt sich der Tag noch viel zu ernst.';
- get('daily-speaker').textContent=char.name+' wartet auf dich';
+ get('daily-speaker').textContent=char.name==='Meike'?'Stimmungsmeike · Frei!':char.name+' wartet auf dich';
  get('daily-home').style.setProperty('--hero-tint',char.tint);
  portrait(get('daily-portrait'),char);
 }

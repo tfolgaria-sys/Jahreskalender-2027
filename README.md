@@ -47,6 +47,13 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - Der Crew-Schlagabtausch erscheint automatisch in versetzten Comic-Sprechblasen mit Mini-Porträts und einer zusätzlichen Zwischenbemerkung. Die Stimmen folgen schnell nacheinander (kein überlappendes Audio).
 - Automatische Sprachausgabe lässt sich im Zahnrad unter Charakterstimmen deaktivieren; der Sound-Schalter stoppt automatische Sprache ebenfalls. Bei reduzierter Bewegung bleiben Inhalte sichtbar.
 
+## Version 9 – Stimmungsmeike und die Käse-Haie
+
+- Meike ist jeden Freitag 2027 die Tagesfigur, mit 53 eigenen freitagsfreien Mottos, Tanzanimation und Discokugel-Motiv. Diego (blauer Hai) und Rico (Hammerhai) ergänzen die Crew und erscheinen auch in wechselnden Dialogen.
+- Die Haie verwenden die Original-Spritevorlage mit wechselnden Lächel-, Staun-, Käse- und Schlafmotiven. Meike tanzt als animierter Originalsticker.
+- Ab dem 1. Januar 2027 öffnet der Kalender beim Laden direkt das Tagesmotto des tatsächlichen lokalen Datums. Vor und nach 2027 bleibt die Vorschau ohne automatisches Öffnen. Automatische Stimmen auf iPhone erst nach der ersten Interaktion im Motto.
+- Zehn sammelbare Figuren, zusätzliche Stimmenprofile und neue Kommentare, Stimmungsantworten sowie Freitags-Markierungen.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.

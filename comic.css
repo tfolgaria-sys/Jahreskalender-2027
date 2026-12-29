@@ -40,3 +40,26 @@
 @keyframes comicTalk{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.comic-entry *,.comic-home-entry *,.comic-interjection,.comic-talking .character-crop,.voice-banter-frame{animation:none!important}}
 
+
+/* V9 — Friday Joker and two swimming sprite characters. */
+.special-target{display:grid!important;place-items:center;overflow:hidden}
+.special-sprite{display:block;width:100%;max-height:100%;background-size:var(--sw) var(--sh);background-position:var(--sx) var(--sy);background-repeat:no-repeat;transform-origin:center}
+.special-mini .special-sprite{width:100%;max-height:100%}
+.special-target[data-special="meike"] .special-sprite{width:min(100%,92%)}
+.friday-joker{background:#ffdfeb!important;color:#6b3458!important;border:1px solid #d88cb4!important}
+.friday-joker::after{content:'✦';position:absolute;right:2px;top:0;font-size:10px;color:#a14582}
+.day.friday-joker{position:relative}
+.friday-party .comic-greeting span{background:#ffe5f5;border-color:#ad5e9f}
+.friday-party .motto-bubble{box-shadow:0 0 0 2px #e6a3cd80,0 6px 21px #8653ac25}
+[data-world-motion=on] .special-target[data-special="diego"] .special-sprite,[data-world-motion=on] .special-target[data-special="rico"] .special-sprite{animation:sharkSwim 2.4s ease-in-out infinite}
+[data-world-motion=on] .special-target[data-special="meike"] .special-sprite{animation:meikeDance 1.25s ease-in-out infinite}
+[data-world-motion=on] .special-mini .special-sprite{animation:none!important}
+[data-world-motion=on] .special-react .special-sprite{animation:comicBounce .75s both!important}
+[data-world-motion=on] .special-speaking .special-sprite{animation:comicTalk .52s alternate infinite!important}
+[data-world-motion=on] .friday-party .comic-greeting i{animation:partySpark 1s ease-in-out 4}
+@keyframes sharkSwim{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes meikeDance{0%,100%{transform:rotate(-4deg) translateY(1px)}50%{transform:rotate(4deg) translateY(-4px)}}
+@keyframes partySpark{0%,100%{transform:rotate(-15deg) scale(.8);color:#bf67ac}50%{transform:rotate(24deg) scale(1.3);color:#e5ad38}}
+@media(prefers-reduced-motion:reduce){.special-sprite,.friday-party .comic-greeting i{animation:none!important}}
+.day.friday-joker[aria-pressed=true]{background:#a44c86!important;color:#fff!important;box-shadow:0 0 0 2px #e6b6d2}
+.day.friday-joker[aria-pressed=true]::after{color:#fff3ba}

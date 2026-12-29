@@ -69,7 +69,18 @@
  let lastDialogIndex=-1;
  function renderBanter(){
   const target=el('world-banter-lines');
-  const base=banters[((selected*5)+Math.floor(selected/14))%banters.length];
+  const friday=dates[selected].getDay()===5;
+  const sharkChat=[
+   [['Diego','Käääse! Ist das heute ein offizielles Tagesmotto?'],['Rico','Nur wenn du anschließend auch die Flossen bewegst.']],
+   [['Rico','Ich habe eine ganz andere Perspektive.'],['Diego','Solange die Perspektive Käse enthält, bin ich dabei.']],
+   [['Diego','Ich schwimme heute gegen den Stress.'],['Rico','Sehr gut. Der Stress schwimmt sowieso in die falsche Richtung.']]
+  ];
+  const fridayChats=[
+   [['Bruno','Moment! Wer hat genehmigt, dass Meike freitags frei hat?'],['Meike','ICH! Musik an, Chef aus!'],['Diego','Käääse für alle!']],
+   [['Rico','Meike, ist das heute wieder eine Tanzveranstaltung?'],['Meike','Natürlich! Freitag ist ein großartiger Tag!'],['Bob','Ich tanze innerlich mit.']],
+   [['Spike','Freitag frei? Das klingt verdächtig nach guter Laune.'],['Meike','Erwischt! Und zwar ohne schlechtes Gewissen.'],['Rico','Hai five!']]
+  ];
+  const base=friday?fridayChats[Math.floor(selected/7)%fridayChats.length]:selected%3===0?sharkChat[Math.floor(selected/3)%sharkChat.length]:banters[((selected*5)+Math.floor(selected/14))%banters.length];
   const lead=characterFor(selected).name;
   const interrupters=characters.filter(c=>c.name!==lead&&!base.some(([n])=>n===c.name));
   const interrupter=interrupters[(selected+Math.floor(selected/7))%interrupters.length];
@@ -90,7 +101,8 @@
  }
  function eventFor(d){
   const m=d.getMonth(),n=d.getDate();
-  if(m===0&&n===1)return '🎉 Neujahr: Frische Vorsätze. Bruno übernimmt keine Garantie.';
+  if(m===0&&n===1)return '🎉 Neujahr und MEIKE FREI! Die Discokugel eröffnet 2027.';
+  if(d.getDay()===5)return '🪩 MEIKE FREI! Stimmungsmeike übernimmt den großartigen Freitag.';
   if(m===3&&n===1)return '🤡 1. April: Heute ist sogar die Wahrheit verdächtig.';
   if(m===9&&n===31)return '🎃 Halloween: Die Crew ist heute offiziell unheimlich.';
   if(m===11&&n>=24&&n<=26)return '🎄 Weihnachten: Frieden auf Erden. Bei Bruno noch in Bearbeitung.';

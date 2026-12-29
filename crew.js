@@ -6,20 +6,22 @@
  const names=characters.map(c=>c.name);
  const monthsShort=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
  const secretDays=[11,19,7,23,14,9,25,17,5,21,13,28];
- let stars=new Set(),best=0,equipped={};
+ let stars=new Set(),best=0,equipped={},legacyCrew=null;
  try{
   const saved=JSON.parse(localStorage.getItem('chaos-collection-v7')||'{}');
   stars=new Set((Array.isArray(saved.stars)?saved.stars:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<12));
   best=Number.isInteger(saved.best)?Math.max(0,Math.min(500,saved.best)):0;
+  if(Array.isArray(saved.legacyCrew))legacyCrew=new Set(saved.legacyCrew.filter(n=>names.includes(n)));
   if(saved.equipped&&typeof saved.equipped==='object')for(const name of names)if(typeof saved.equipped[name]==='string')equipped[name]=saved.equipped[name];
  }catch{}
- function persist(){try{localStorage.setItem('chaos-collection-v7',JSON.stringify({stars:[...stars],best,equipped}))}catch{}}
+ function persist(){try{localStorage.setItem('chaos-collection-v7',JSON.stringify({stars:[...stars],best,equipped,legacyCrew:[...legacyCrew]}))}catch{}}
+ if(!legacyCrew){legacyCrew=new Set([...seen].filter(i=>Number.isInteger(i)&&i>=0&&i<dates.length).map(i=>characters[(i*3+Math.floor(i/7))%7].name));persist()}
  function collected(){
-  return new Set([...seen].filter(i=>Number.isInteger(i)&&i>=0&&i<dates.length).map(i=>characterFor(i).name));
+  return new Set([...legacyCrew,...[...seen].filter(i=>Number.isInteger(i)&&i>=0&&i<dates.length).map(i=>characterFor(i).name)]);
  }
  const accessories=[
   {id:'hat',name:'Partyhut',icon:'🥳',unlocked:()=>collected().size>=3},
-  {id:'crown',name:'Königskrone',icon:'👑',unlocked:()=>collected().size===7},
+  {id:'crown',name:'Königskrone',icon:'👑',unlocked:()=>legacyCrew.size===7||collected().size===characters.length},
   {id:'star',name:'Zauberstern',icon:'🌟',unlocked:()=>stars.size>=3},
   {id:'medal',name:'Chaos-Medaille',icon:'🏅',unlocked:()=>best>=7}
  ];
@@ -40,7 +42,7 @@
   {icon:'🧠',name:'Professioneller Grübler',desc:'30 Tage entdeckt',done:()=>seen.size>=30},
   {icon:'💗',name:'Herzenssammler',desc:'10 Lieblingssprüche gespeichert',done:()=>favorites.size>=10},
   {icon:'✨',name:'Drei Chaoten',desc:'3 Figuren entdeckt · Partyhut',done:()=>collected().size>=3},
-  {icon:'👑',name:'Komplette Crew',desc:'Alle 7 Figuren · Königskrone',done:()=>collected().size===7},
+  {icon:'👑',name:'Komplette Crew',desc:'Alle 10 Figuren · Königskrone',done:()=>collected().size===characters.length},
   {icon:'🌟',name:'Sternenzauber',desc:'3 Geheimsterne · Zauberstern',done:()=>stars.size>=3},
   {icon:'🌌',name:'Sternenjäger',desc:'Alle 12 Geheimsterne gesammelt',done:()=>stars.size===12},
   {icon:'🏅',name:'Bruno-Bändiger',desc:'7 Punkte im Minispiel · Chaos-Medaille',done:()=>best>=7},
@@ -48,8 +50,8 @@
  ];
  function renderAlbum(){
   const unlocked=collected(),grid=el('crew-album-grid');grid.replaceChildren();
-  el('crew-album-subtitle').textContent=unlocked.size===7?'Die gesamte Chaos-Crew ist versammelt!':'Jeden Tag ein neuer Grund zum Grinsen.';
-  el('crew-figure-progress').textContent=unlocked.size+'/7 Figuren';
+  el('crew-album-subtitle').textContent=unlocked.size===characters.length?'Die gesamte Chaos-Crew ist versammelt!':'Jeden Tag ein neuer Grund zum Grinsen.';
+  el('crew-figure-progress').textContent=unlocked.size+'/'+characters.length+' Figuren';
   el('crew-star-progress').textContent=stars.size+'/12 Sterne';
   for(const char of characters){
    const open=unlocked.has(char.name),card=document.createElement('article');
@@ -152,4 +154,5 @@
  new MutationObserver(()=>{syncTreasure();syncAccessories()}).observe(el('dialog-date'),{childList:true});
  syncAccessories();
 })();
+
 

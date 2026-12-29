@@ -133,7 +133,7 @@
   }
   if(img.complete&&img.naturalWidth)ready();else img.addEventListener('load',ready,{once:true});
  }
- function react(target,mode='tap'){const r=rigs.get(target);if(r){if(r.ready)play(r,mode);else r.pending=mode}}
+ function react(target,mode='tap'){window.ChaosExtras?.react(target,mode);const r=rigs.get(target);if(r){if(r.ready)play(r,mode);else r.pending=mode}}
  // Approximate speech articulation based on word boundaries and a rhythmic fallback.
  function talk(r){
   if(!r.ready||!r.speaking||!allowed(r.target))return;
@@ -153,13 +153,14 @@
   }
   r.raf=requestAnimationFrame(tick);
  }
- function setSpeaking(target,active){
+ function setSpeaking(target,active){window.ChaosExtras?.speak(target,active);
   const r=rigs.get(target);if(!r)return;
   r.speaking=!!active;
   if(active){r.boundary=performance.now();talk(r)}else stop(r);
  }
  function speechPulse(target){const r=rigs.get(target);if(r&&r.speaking){r.boundary=performance.now();if(!r.raf)talk(r)}}
- window.ChaosRig={mount,react,setSpeaking,speechPulse};
+ function unmount(target){const r=rigs.get(target);if(r){dispose(r);rigs.delete(target)}}
+ window.ChaosRig={mount,react,setSpeaking,speechPulse,unmount};
  document.addEventListener('click',e=>{if(e.target.closest('#character-frame'))react(document.getElementById('character-crop'),'tap');});
  document.addEventListener('change',e=>{if(e.target.id==='mood-select'&&e.target.value)react(document.getElementById('character-crop'),e.target.value);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of ['daily-portrait','character-crop','voice-banter-portrait']){const r=rigs.get(document.getElementById(id));if(r)stop(r)}});

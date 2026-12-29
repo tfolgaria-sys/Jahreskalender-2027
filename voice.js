@@ -14,7 +14,10 @@
   Spike:{pitch:1.44,rate:1.37,description:'Nervöser, schneller Schnaken-Schnatterer.',sample:'Ich würde ja etwas Nettes sagen. Aber dann wäre das Gespräch direkt langweilig.'},
   Bite:{pitch:.48,rate:.94,description:'Tiefer Comic-Bass mit trockenem Humor.',sample:'Ich nehme das Leben nicht zu ernst. Es nimmt mich schließlich auch nicht ernst.'},
   Bruno:{pitch:1.62,rate:1.25,description:'Kleiner, aufgeregter Boss mit großen Ansagen.',sample:'Ich bin hier der Boss! Alle anderen haben das nur noch nicht mitbekommen.'},
-  Papagei:{pitch:1.94,rate:1.45,description:'Quiekender, vorlauter Turbo-Papagei.',sample:'Ich sage nur, was alle denken. Und sicherheitshalber wiederhole ich es auch noch mal.'}
+  Papagei:{pitch:1.94,rate:1.45,description:'Quiekender, vorlauter Turbo-Papagei.',sample:'Ich sage nur, was alle denken. Und sicherheitshalber wiederhole ich es auch noch mal.'},
+  Diego:{pitch:1.56,rate:1.16,description:'Fröhlicher, blubbernder Käse-Hai.',sample:'Käääse! Äh, ich meine natürlich: Was gibt es heute Schönes?'},
+  Rico:{pitch:.96,rate:.98,description:'Neugieriger, gemütlicher Hammerhai.',sample:'Ich sehe das aus zwei Richtungen. Und beide führen zum Käse.'},
+  Meike:{pitch:1.48,rate:1.24,description:'Lebendige, fröhliche Stimmungsmeike.',sample:'Jaaaa! Freitags frei! Musik an, Stress aus!'}
  };
  const names=Object.keys(profiles),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  let saved={},migrating=false,auto=true;
@@ -59,13 +62,13 @@
   populateVoiceChoices();
  }
  function writeStatus(where,text){el(where==='preview'?'voice-settings-status':'dialog-status').textContent=text}
- let welcomed=false,generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
+ let pendingDay=false,welcomed=false,generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
  const controls={motto:el('dialog-speak'),banter:el('voice-banter-play'),preview:el('voice-preview')};
  const normal={motto:'Vorlesen',banter:'🔊 Dialog wiederholen',preview:'▶ Stimmprobe'};
  const activeText={motto:'■ Stopp',banter:'■ Dialog stoppen',preview:'■ Stopp'};
  function syncButtons(){
   for(const [key,btn] of Object.entries(controls)){
-   const active=mode===key||(mode==='auto'&&key!=='preview');btn.textContent=active?activeText[key]:normal[key];btn.setAttribute('aria-pressed',String(active));
+   const active=mode===key||(mode==='auto'&&key!=='preview');btn.textContent=active?activeText[key]:pendingDay&&key==='motto'?'🔊 Ton starten':normal[key];btn.setAttribute('aria-pressed',String(active));
   }
  }
  function clearActive(){
@@ -132,19 +135,24 @@
    for(const u of utterances)synth.speak(u);
   }catch{stop('Die Sprachwiedergabe konnte nicht gestartet werden.')}
  }
- function toggleMotto(){if(mode==='auto'){stop();return}const name=characterFor(selected).name;startQueue([{name,text:fullMotto(selected)}],'motto')}
- function stopDialog(){if(mode)stop()}
+ function toggleMotto(){if(pendingDay){playDay();return}if(mode==='auto'){stop();return}const name=characterFor(selected).name;startQueue([{name,text:fullMotto(selected)}],'motto')}
+ function stopDialog(){pendingDay=false;if(mode)stop();else syncButtons()}
  function animateEntry(){
   const scene=el('motto-scene');scene.classList.remove('comic-entry');void scene.offsetWidth;scene.classList.add('comic-entry');
   window.ChaosRig?.react(el('character-crop'),'entrance');
  }
  function banterItems(){return [...el('world-banter-lines').children].map((line,i)=>({name:line.querySelector('b')?.textContent?.trim(),text:line.querySelector('span:last-child')?.textContent?.trim().replace(/^[„“"]|[„“"]$/g,''),kind:'banter',lineIndex:i})).filter(item=>profiles[item.name]&&item.text)}
- function openDay(){
-  welcomed=true;
-  window.ChaosWorld?.refresh();animateEntry();syncBanter();
+ function playDay(){
+  pendingDay=false;syncButtons();if(!auto||!el('world-sound').checked||!supported)return;
+  const name=characterFor(selected).name,greeting=name==='Meike'?'Was gibbet es?! Freitag frei!':'Was gibbet es?!';
+  startQueue([{name,text:greeting,kind:'intro'},{name,text:quotes[selected],kind:'motto'},...banterItems()],'auto');
+ }
+ function openDay(automatic=false){
+  welcomed=true;window.ChaosWorld?.refresh();animateEntry();syncBanter();
+  el('motto-scene').querySelector('.comic-greeting span').textContent=characterFor(selected).name==='Meike'?'Freitag frei! Was gibbet es?':'Was gibbet es?';
   if(!auto||!el('world-sound').checked||!supported)return;
-  const name=characterFor(selected).name;
-  startQueue([{name,text:'Was gibbet es?!',kind:'intro'},{name,text:quotes[selected],kind:'motto'},...banterItems()],'auto');
+  if(automatic){pendingDay=true;syncButtons();return}
+  playDay();
  }
  window.ChaosVoice={toggleMotto,stopDialog,openDay};
  controls.preview.addEventListener('click',()=>{const name=charField.value;startQueue([{name,text:profiles[name].sample}],'preview')});
@@ -159,11 +167,12 @@
   el('voice-banter-controls').hidden=!visible;
   if(!visible&&(mode==='banter'||mode==='auto'))stop();
  }
- controls.banter.addEventListener('click',()=>{if(mode==='auto'){stop();return}startQueue(banterItems(),'banter')});
+ controls.banter.addEventListener('click',()=>{if(pendingDay){playDay();return}if(mode==='auto'){stop();return}startQueue(banterItems(),'banter')});
  new MutationObserver(syncBanter).observe(lines,{attributes:true,attributeFilter:['hidden'],childList:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)stop()});
  if(supported){if(synth.addEventListener)synth.addEventListener('voiceschanged',updateVoices);else synth.onvoiceschanged=updateVoices}
  else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.preview.disabled=true;controls.banter.disabled=true;controls.motto.disabled=true;autoField.disabled=true}
+ el('motto-scene').addEventListener('click',()=>{if(pendingDay)playDay()});
  document.addEventListener('click',e=>{
   if(el('settings-dialog').open||el('crew-album').open){if(mode==='home')stop();return}
   if(welcomed||el('motto-dialog').open||!auto||!supported||!el('world-sound').checked)return;
