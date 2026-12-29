@@ -167,10 +167,11 @@
  new MutationObserver(refresh).observe(dialog,{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',refresh);
  for(const q of [reduce,mobile]){if(q.addEventListener)q.addEventListener('change',refresh);else if(q.addListener)q.addListener(refresh)}
- window.ChaosWorld={refresh};
+ window.ChaosWorld={refresh,effect:fx};
  setInterval(()=>{if(!document.hidden)refresh()},60000);
  refresh();
 })();
+
 
 
 

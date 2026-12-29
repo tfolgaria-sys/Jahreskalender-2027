@@ -20,25 +20,27 @@
   Meike:{pitch:1.48,rate:1.24,description:'Lebendige, fröhliche Stimmungsmeike.',sample:'Jaaaa! Freitags frei! Musik an, Stress aus!'}
  };
  const names=Object.keys(profiles),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- let saved={},migrating=false,auto=true;
+ let saved={},migrating=false,auto=true,style='natural';
+ try{style=localStorage.getItem('chaos-voice-style-v10')==='comic'?'comic':'natural'}catch{}
  try{const v8=localStorage.getItem('chaos-voices-v8');migrating=!v8;const x=JSON.parse(v8||localStorage.getItem('chaos-voices-v6')||'{}');auto=localStorage.getItem('chaos-auto-voice-v8')!=='off';if(x&&typeof x==='object')saved=x}catch{}
  const settings={};
  for(const name of names){
   const p=profiles[name],s=saved[name]||{};
-  settings[name]={pitch:typeof s.pitch==='number'&&Number.isFinite(s.pitch)?(migrating&&s.pitch===oldDefaults[name][0]?p.pitch:clamp(s.pitch,.45,2)):p.pitch,rate:typeof s.rate==='number'&&Number.isFinite(s.rate)?(migrating&&s.rate===oldDefaults[name][1]?p.rate:clamp(s.rate,.6,1.5)):p.rate,uri:typeof s.uri==='string'?s.uri:''};
+  settings[name]={pitch:typeof s.pitch==='number'&&Number.isFinite(s.pitch)?(migrating&&s.pitch===oldDefaults[name]?.[0]?p.pitch:clamp(s.pitch,.45,2)):p.pitch,rate:typeof s.rate==='number'&&Number.isFinite(s.rate)?(migrating&&s.rate===oldDefaults[name]?.[1]?p.rate:clamp(s.rate,.6,1.5)):p.rate,uri:typeof s.uri==='string'?s.uri:''};
  }
  function save(){try{localStorage.setItem('chaos-voices-v8',JSON.stringify(settings))}catch{}}
  save();
+ const styleField=el('voice-style');styleField.value=style;styleField.addEventListener('change',()=>{style=styleField.value;try{localStorage.setItem('chaos-voice-style-v10',style)}catch{}if(mode)stop()});
  const autoField=el('voice-auto');autoField.checked=auto;
  autoField.addEventListener('change',()=>{auto=autoField.checked;try{localStorage.setItem('chaos-auto-voice-v8',auto?'on':'off')}catch{}if(!auto&&mode==='auto')stop()});
  el('world-sound').addEventListener('change',()=>{if(!el('world-sound').checked&&mode==='auto')stop()});
  let voices=[];
  function updateVoices(){
-  try{voices=supported?synth.getVoices().filter(v=>/^de(?:-|_|$)/i.test(v.lang||'')).sort((a,b)=>Number(b.localService)-Number(a.localService)||a.name.localeCompare(b.name,'de')):[]}catch{voices=[]}
+  try{voices=supported?synth.getVoices().filter(v=>/^de(?:-|_|$)/i.test(v.lang||'')).sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(/premium|enhanced|erweitert|hochwertig|siri/i.test(b.name))-Number(/premium|enhanced|erweitert|hochwertig|siri/i.test(a.name))||a.name.localeCompare(b.name,'de')):[]}catch{voices=[]}
   populateVoiceChoices();
  }
  function automaticVoice(name){
-  const local=voices.filter(v=>v.localService),pool=local.length?local:voices;
+  const local=voices.filter(v=>v.localService),available=local.length?local:voices,quality=available.filter(v=>/premium|enhanced|erweitert|hochwertig|siri/i.test(v.name)),pool=style==='natural'&&quality.length?quality:available;
   return pool.length?pool[names.indexOf(name)%pool.length]:null;
  }
  function voiceFor(name){return voices.find(v=>v.voiceURI===settings[name].uri)||automaticVoice(name)}
@@ -113,7 +115,7 @@
    utterances=items.map((item,index)=>{
     const u=new Speech(item.text),p=settings[item.name],v=voiceFor(item.name);
     u.lang=v?.lang||'de-DE';if(v)u.voice=v;const flavor=item.kind==='intro'?1.06:item.kind==='banter'?(index%2?1.06:.96):1;
-    u.pitch=clamp(p.pitch*flavor,.45,2);u.rate=clamp(p.rate*(item.kind==='banter'?1.06:1),.6,1.5);u.volume=.9;
+    u.pitch=style==='natural'?clamp(1+(p.pitch-1)*.34,.83,1.23):clamp(p.pitch*flavor,.45,2);u.rate=style==='natural'?clamp(1+(p.rate-1)*.45,.87,1.14):clamp(p.rate*(item.kind==='banter'?1.06:1),.6,1.5);u.volume=.9;
     u.onstart=()=>{
      if(token!==generation)return;
      activate(item,item.kind||kind,item.lineIndex??index);
@@ -154,7 +156,7 @@
   if(automatic){pendingDay=true;syncButtons();return}
   playDay();
  }
- window.ChaosVoice={toggleMotto,stopDialog,openDay};
+ window.ChaosVoice={toggleMotto,stopDialog,openDay,isBusy:()=>!!mode,surprise:(name,text,automatic=false)=>{if(automatic&&(mode||pendingDay||!auto)||!el('world-sound').checked)return;if(!automatic&&mode)stop();if(supported)startQueue([{name,text}],'surprise')}};
  controls.preview.addEventListener('click',()=>{const name=charField.value;startQueue([{name,text:profiles[name].sample}],'preview')});
  charField.addEventListener('change',()=>{if(mode==='preview')stop();syncProfile()});
  voiceField.addEventListener('change',()=>{settings[charField.value].uri=voiceField.value;save();if(mode==='preview')stop()});
@@ -181,5 +183,6 @@
  updateVoices();syncProfile();syncButtons();syncBanter();
  const home=el('daily-home');home.classList.add('comic-home-entry');window.ChaosRig?.react(el('daily-portrait'),'entrance');
 })();
+
 
 

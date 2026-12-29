@@ -1,0 +1,21 @@
+/* V10 pop-up theatre and private vacation markers. */
+.chaos-cameo{position:fixed;z-index:90;bottom:max(86px,env(safe-area-inset-bottom));right:clamp(10px,4vw,36px);width:min(340px,calc(100vw - 24px));display:grid;grid-template-columns:74px minmax(0,1fr) 24px;align-items:center;gap:8px;padding:12px;border:2px solid #9375a4;border-radius:22px;background:var(--cameo,#e8dff7);color:#32293d;box-shadow:0 10px 35px #39334e30,3px 4px 0 #88729f55;font-size:14px;max-height:190px}
+.chaos-cameo[hidden]{display:none!important}.chaos-face{display:block;width:74px;height:74px;position:relative;overflow:hidden;border-radius:18px;background:#fff}.chaos-face img{position:absolute;height:auto;max-width:none}.chaos-cameo-copy{min-width:0}.chaos-cameo-copy p{margin:4px 0;line-height:1.28;font-size:13px}.chaos-cameo-close,.chaos-cameo-speak{background:#ffffffb8;border:1px solid #bca9ca;border-radius:10px;color:#403248;font:inherit;cursor:pointer}.chaos-cameo-close{align-self:start;min-width:30px;min-height:36px;font-size:22px;justify-self:end}.chaos-cameo-speak{font-size:12px;min-height:32px;padding:4px 9px}.motto-dialog .chaos-cameo{position:fixed;bottom:max(15px,env(safe-area-inset-bottom));right:12px;width:min(340px,calc(100vw - 24px));z-index:90;box-sizing:border-box}
+[data-world-motion=on] .chaos-cameo{animation:cameoIn .6s cubic-bezier(.15,.80,.25,1.22) both}
+[data-world-motion=on] .chaos-cameo .chaos-face{animation:cameoWiggle 1.4s ease-in-out infinite}
+[data-world-motion=on] .chaos-swim .chaos-face,[data-world-motion=on] .chaos-fly .chaos-face{animation:cameoSwim 1.6s ease-in-out infinite}
+[data-world-motion=on] .chaos-dance .chaos-face,[data-world-motion=on] .chaos-spark .chaos-face{animation:cameoDance .75s ease-in-out infinite}
+[data-world-motion=on] .chaos-sleep .chaos-face{animation:cameoSleep 2.4s ease-in-out infinite}
+@keyframes cameoIn{from{transform:translateX(110%) rotate(9deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cameoWiggle{0%,100%{transform:rotate(-5deg) translateY(2px)}50%{transform:rotate(5deg) translateY(-5px)}}
+@keyframes cameoSwim{0%,100%{transform:translate(-3px,3px) rotate(-5deg)}50%{transform:translate(4px,-5px) rotate(5deg)}}
+@keyframes cameoDance{0%,100%{transform:rotate(-9deg) scale(.96)}50%{transform:rotate(9deg) scale(1.05)}}
+@keyframes cameoSleep{0%,100%{transform:scale(1)}50%{transform:scale(.94,.98)}}
+.chaos-settings{display:grid;gap:9px;margin:0 0 15px}.chaos-settings select,.chaos-settings textarea{width:100%;font:inherit;box-sizing:border-box;padding:9px;border:1px solid var(--line);border-radius:11px;background:var(--card,#fff);color:var(--ink)}.chaos-settings select{min-height:44px}.chaos-settings textarea{resize:vertical;min-height:75px}.chaos-settings p{margin:0;font-size:13px}.chaos-settings h3{margin:0;font-size:16px}.chaos-settings .action{min-height:42px}
+.day.private-holiday{box-shadow:inset 0 -4px 0 #46b6ac!important;border-color:#76c6be!important}
+.day.private-holiday[aria-pressed=true]{outline:2px solid #46b6ac;outline-offset:1px}
+.holiday-legend{align-items:center;gap:7px;display:flex;margin:0 0 10px;font-size:13px;color:var(--ink)}.holiday-legend[hidden]{display:none}.holiday-dot{display:inline-block;width:11px;height:11px;border-radius:4px;background:#46b6ac}.holiday-legend span:last-child{margin-left:auto;color:var(--muted)}
+.holiday-motto{background:#c9f0e5;color:#264c43;font-weight:700;padding:10px 13px;border-radius:12px;margin:8px 0}.holiday-motto[hidden]{display:none}.holiday-home{outline:2px solid #64c8bc}
+[data-theme=dark] .chaos-settings select,[data-theme=dark] .chaos-settings textarea{background:#303941;color:#f1eee8}
+@media(min-width:721px){.chaos-cameo{bottom:24px}}
+@media(prefers-reduced-motion:reduce){.chaos-cameo,.chaos-face{animation:none!important}}

@@ -54,6 +54,13 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - Ab dem 1. Januar 2027 öffnet der Kalender beim Laden direkt das Tagesmotto des tatsächlichen lokalen Datums. Vor und nach 2027 bleibt die Vorschau ohne automatisches Öffnen. Automatische Stimmen auf iPhone erst nach der ersten Interaktion im Motto.
 - Zehn sammelbare Figuren, zusätzliche Stimmenprofile und neue Kommentare, Stimmungsantworten sowie Freitags-Markierungen.
 
+## Version 10 – Chaos-Crew Alive
+
+- Überraschungsauftritte aller zehn Originalfiguren mit animierten Mini-Porträts, wechselnden Sprüchen, Soundeffekt und optionalem Vorlesen. Zufällige Auftritte auf Startseite und im Motto; im Zahnrad zwischen wild, gelegentlich und aus wählen.
+- Natürlichere Systemstimmen mit weniger extremer Modulation, bevorzugter Auswahl hochwertiger lokaler Stimmen und umschaltbarem überdrehtem Comicmodus.
+- Private Urlaubstage: über das Zahnrad oder einen URL-Fragment-Import. Markierungen in Türkis, Urlaubshinweis im Motto und nächster Urlaubstag. Termine bleiben im lokalen Browser; kein Google-Kalender-Zugriff durch die Website, kein persönlicher Termin im Repository. Import ist ein Snapshot, keine laufende Synchronisierung.
+- Bisherige Funktionen bleiben erhalten. Zufällige Auftritte nutzen vorhandene Bilder und CSS; keine zusätzlichen GIF-Dateien erforderlich.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -77,6 +84,7 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+
 
 
 
