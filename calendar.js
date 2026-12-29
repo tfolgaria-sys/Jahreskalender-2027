@@ -40,7 +40,7 @@ function characterFor(i){return characters[(i*3+Math.floor(i/7))%characters.leng
 function portrait(target,char,mini=false){
  const crop=char.bruno?[0,0,1024,1024]:(mini?char.face:char.crop),[x,y,w,h]=crop, sourceWidth=char.bruno?1024:1034;
  const img=document.createElement('img');img.src=char.bruno?brunoImage:groupImage;img.alt=mini?'':char.name;img.style.width=(sourceWidth/w*100)+'%';img.style.left=(-x/w*100)+'%';img.style.top=(-y/h*100)+'%';
- if(!mini){const mobile=matchMedia('(max-width:600px)').matches;let maxHeight=mobile?155:222,maxWidth=mobile?174:212;if(target.id==='daily-portrait'){maxWidth=Math.min(maxWidth,target.parentElement.clientWidth-8);maxHeight=Math.min(maxHeight,target.parentElement.clientHeight-8)}const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
+ if(!mini){const mobile=matchMedia('(max-width:600px)').matches;let maxHeight=mobile?155:222,maxWidth=mobile?174:212;if(target.id==='daily-portrait'||target.id==='voice-banter-portrait'){maxWidth=Math.min(maxWidth,target.parentElement.clientWidth-8);maxHeight=Math.min(maxHeight,target.parentElement.clientHeight-8)}const scale=Math.min(maxWidth/w,maxHeight/h);target.style.width=(w*scale)+'px';target.style.height=(h*scale)+'px';target.style.borderRadius=char.bruno?'19px':'8px';target.style.clipPath=char.mask||'none'}
  target.replaceChildren(img);
  if(!mini&&window.ChaosRig)window.ChaosRig.mount(target,char,img);
 }
@@ -49,12 +49,13 @@ function refreshSpeaker(){
  if(get('motto-dialog').open)fillDialog();
 }
 function fillDialog(){
+ if(window.ChaosVoice)window.ChaosVoice.stopDialog();
  const c=characterFor(selected);get('dialog-date').textContent=dates[selected].toLocaleDateString('de-DE',{dateStyle:'full'});get('character-name').textContent=c.name;get('character-role').textContent=c.role;get('motto-bubble-label').textContent=c.name+' sagt';get('motto-message').textContent=quotes[selected];get('voice-line').textContent=voiceComment(selected);get('voice-line').hidden=!voiceComment(selected);get('egg-message').hidden=true;get('mood-select').value='';get('mood-message').hidden=true;eggTaps=0;get('motto-scene').style.setProperty('--scene',c.tint);portrait(get('character-crop'),c);get('dialog-status').textContent='';get('prev-day').disabled=selected===0;get('next-day').disabled=selected===364;updateDialogFavorite();
 }
 function updateDialogFavorite(){const active=favorites.has(selected);get('dialog-favorite').textContent=active?'♥ Gemerkt':'♡ Merken';get('dialog-favorite').setAttribute('aria-pressed',String(active));}
 function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;}
 function chooseDay(i){select(i,false);shownMonth=dates[i].getMonth();renderView();openMotto()}
-get('motto-dialog').addEventListener('close',()=>{document.body.style.overflow='';if('speechSynthesis' in window)speechSynthesis.cancel();get('dialog-speak').textContent='Vorlesen';});
+get('motto-dialog').addEventListener('close',()=>{document.body.style.overflow='';if(window.ChaosVoice)window.ChaosVoice.stopDialog();else if('speechSynthesis' in window)speechSynthesis.cancel();get('dialog-speak').textContent='Vorlesen';});
 get('motto-dialog').addEventListener('click',e=>{if(e.target===get('motto-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 get('dialog-close').addEventListener('click',()=>get('motto-dialog').close());
 get('speech-open').addEventListener('click',openMotto);
@@ -102,7 +103,7 @@ get('calendar').addEventListener('touchstart',e=>{if(e.touches.length===1)swipeS
 get('calendar').addEventListener('touchend',e=>{if(!swipeStart||currentView!=='month')return;const t=e.changedTouches[0];const dx=t.clientX-swipeStart[0],dy=t.clientY-swipeStart[1];swipeStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){shownMonth=Math.max(0,Math.min(11,shownMonth+(dx<0?1:-1)));renderView()}},{passive:true});
 get('character-frame').addEventListener('click',()=>{eggTaps++;const frame=get('character-frame');frame.classList.remove('celebrate');void frame.offsetWidth;frame.classList.add('celebrate');if(eggTaps>=3){get('egg-message').hidden=false;get('egg-message').textContent=easterEggs[characterIndex(selected)][(Math.floor(eggTaps/3)-1)%2]}});
 get('mood-select').addEventListener('change',e=>{const k=e.target.value;get('mood-message').hidden=!k;get('mood-message').textContent=k?characterFor(selected).name+': '+moodReplies[k][characterIndex(selected)]:''});
-get('dialog-speak').addEventListener('click',()=>{if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance!=='function'){get('dialog-status').textContent='Vorlesen wird von diesem Browser nicht unterstützt.';return}const button=get('dialog-speak');if(speechSynthesis.speaking){speechSynthesis.cancel();button.textContent='Vorlesen';return}const idx=characterIndex(selected),u=new SpeechSynthesisUtterance(fullMotto(selected));u.lang='de-DE';u.pitch=[.95,1.35,.8,1.05,.75,1.2,1.45][idx];u.rate=[.87,1.03,.82,1.04,.9,1.08,1.12][idx];const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('de'));if(voices.length)u.voice=voices[idx%voices.length];u.onend=()=>button.textContent='Vorlesen';u.onerror=()=>{button.textContent='Vorlesen';get('dialog-status').textContent='Vorlesen derzeit nicht verfügbar.'};button.textContent='Stopp';speechSynthesis.speak(u)});
+get('dialog-speak').addEventListener('click',()=>{if(window.ChaosVoice)window.ChaosVoice.toggleMotto();else get('dialog-status').textContent='Vorlesen konnte nicht geladen werden.'});
 function wrapped(ctx,str,max){let line='',lines=[];for(const word of str.split(/\s+/)){const next=line?line+' '+word:word;if(ctx.measureText(next).width>max&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines}
 async function makeShareCard(i){
  const c=characterFor(i);const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;const ctx=canvas.getContext('2d');const image=new Image();image.src=c.bruno?brunoImage:groupImage;await image.decode();
@@ -139,5 +140,6 @@ if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!t
 else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!themeOverride)applyTheme()});
 shownMonth=dates[homeIndex].getMonth();
 applyTheme();renderHome();syncIntensity();select(homeIndex);renderView();
+
 
 

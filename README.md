@@ -25,6 +25,13 @@ iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), volls
 
 Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider, Ohren, Fühler, Flügel, Kiemen, Schnabel, Mimik und Brunos Windrad. Spike und Bite erscheinen in der großen Sprechblase mit deutlich mehr Körper und Flügeln. Die Figuren blinzeln in unregelmäßigen Abständen; Antippen und die Stimmungswahl lösen Gesten aus. Es ist eine 2D-Bildanimation, keine vollständige 3D-Skelettanimation oder lippensynchrone Sprachproduktion. Die Effekte respektieren Bewegungsreduktion und die Atmosphären-Einstellung.
 
+## Version 6 – Charakterstimmen und gesprochene Dialoge
+
+- Sieben eigene deutsche Stimmprofile mit individuell einstellbarer Tonhöhe, Sprechtempo und Geräte-Stimme. Automatisch wird eine verfügbare deutsche Stimme gewählt; lokale Stimmen werden bevorzugt.
+- Stimmproben, Vorlesen aller Tagesmottos und automatisch nacheinander gesprochene Crew-Schlagabtausche mit hervorgehobener aktiver Zeile und Figur.
+- Mundbewegung während der laufenden Sprachwiedergabe, angenähert anhand von Wortgrenzen und einem rhythmischen Ersatz, wenn der Browser keine Wortgrenzen meldet. Kein exakter Phonem-Lippensync.
+- Start nur durch Antippen; Stopp jederzeit, automatischer Stopp beim Tageswechsel oder Schließen. Sprachfunktionen sind geräteabhängig; kein externer API-Schlüssel und keine fest vorproduzierten KI-Stimmen.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -41,9 +48,11 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - `humor.js` – Charakterkommentare, Stimmungen und Überraschungen
 - `world.css`, `world.js` – saisonale Effekte, Tageslichtstimmungen und Crew-Dialoge
 - `rig.css`, `rig.js` – lokal animierte Originalporträts und Berührungsreaktionen
+- `voice.css`, `voice.js` – Stimmenauswahl, Sprachausgabe, Stimmproben und Crew-Dialoge
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+
 
 
