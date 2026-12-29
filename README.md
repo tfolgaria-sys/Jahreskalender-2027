@@ -13,6 +13,14 @@ Standard: Sarkasmus-Stufe 4. Keine postalischen Sprüche. 365 individuelle Tages
 
 iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), vollständiger Sprechblasen-Ansicht und umschaltbarem Pastell-Dunkelmodus. Die Farbauswahl wird lokal gespeichert; ohne Auswahl gilt die Systemeinstellung.
 
+## Version 4 – Lebendige Chaos-Welt
+
+- Saisonale Animationen: Kirschblüten, Seifenblasen, Herbstblätter und Schnee. Automatisch nach dem geöffneten Kalenderdatum, alternativ frei wählbar.
+- Vier Tageslichtstimmungen nach lokaler Uhrzeit oder manueller Auswahl; unabhängig vom Hell-/Dunkelmodus.
+- Sanfte, figurenspezifische 2D-Porträtanimationen, besondere Tage und kurze Crew-Dialoge.
+- Optionale kurze synthetisierte Soundeffekte (standardmäßig aus); Vorlesen weiterhin über die Browserstimmen.
+- Atmosphäre, Bewegung und Klang werden lokal gespeichert. Die Einstellung „Bewegung reduzieren“ des Geräts wird berücksichtigt.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -27,7 +35,9 @@ iPhone-Startkarte mit aktuellem Tagesmotto (außerhalb 2027 als Vorschau), volls
 - `style.css` – Gestaltung und responsive Layouts
 - `calendar.js` – Kalenderlogik, 365 Sprüche und Figurenverteilung
 - `humor.js` – Charakterkommentare, Stimmungen und Überraschungen
+- `world.css`, `world.js` – saisonale Effekte, Tageslichtstimmungen und Crew-Dialoge
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+

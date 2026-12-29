@@ -1,0 +1,158 @@
+/* Chaos-Welt 4.0 — locally stored settings; no network or tracking. */
+(() => {
+ 'use strict';
+ const el=id=>document.getElementById(id);
+ const root=document.documentElement;
+ const dialog=el('motto-dialog');
+ const seasonNames={spring:['🌸','Frühling'],summer:['☀️','Sommer'],autumn:['🍂','Herbst'],winter:['❄️','Winter']};
+ const lightNames={morning:'· Sonnenaufgang',day:'· Tageslicht',evening:'· Sonnenuntergang',night:'· Sternennacht'};
+ const seasonFor=m=>m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter';
+ const lightFor=h=>h>=5&&h<9?'morning':h>=9&&h<17?'day':h>=17&&h<21?'evening':'night';
+ const defaults={season:'auto',light:'auto',motion:true,sound:false};
+ let prefs={...defaults};
+ try {
+  const saved=JSON.parse(localStorage.getItem('chaos-world-v4')||'{}');
+  if(saved&&typeof saved==='object'){
+   if(saved.season==='auto'||Object.hasOwn(seasonNames,saved.season))prefs.season=saved.season;
+   if(saved.light==='auto'||Object.hasOwn(lightNames,saved.light))prefs.light=saved.light;
+   if(typeof saved.motion==='boolean')prefs.motion=saved.motion;
+   if(typeof saved.sound==='boolean')prefs.sound=saved.sound;
+  }
+ }catch{}
+ function persist(){try{localStorage.setItem('chaos-world-v4',JSON.stringify(prefs))}catch{}}
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const mobile=matchMedia('(max-width:720px)');
+ const fields={season:el('world-season'),light:el('world-light'),motion:el('world-motion'),sound:el('world-sound')};
+ fields.season.value=prefs.season;fields.light.value=prefs.light;fields.motion.checked=prefs.motion;fields.sound.checked=prefs.sound;
+ const layerPage=el('world-page-particles'),layerDialog=el('world-dialog-particles');
+ function effectiveDate(){return dialog.open?dates[selected]:currentView==='month'?new Date(year,shownMonth,1):dates[homeIndex]}
+ function particleLayer(layer,season,light,count){
+  const key=season+'|'+light+'|'+count;
+  if(layer.dataset.key===key)return;
+  layer.dataset.key=key;
+  const frag=document.createDocumentFragment();
+  for(let i=0;i<count;i++){
+   const p=document.createElement('span');
+   const star=light==='night'&&i%5===0;
+   p.className='world-particle world-particle-'+(star?'star':season);
+   const size=star?5+Math.random()*5:season==='winter'?4+Math.random()*9:season==='summer'?8+Math.random()*15:8+Math.random()*10;
+   const duration=season==='summer'?12+Math.random()*10:10+Math.random()*13;
+   p.style.setProperty('--x',(Math.random()*100).toFixed(2)+'%');
+   p.style.setProperty('--sz',size.toFixed(1)+'px');
+   p.style.setProperty('--duration',duration.toFixed(2)+'s');
+   p.style.setProperty('--delay',(-Math.random()*duration).toFixed(2)+'s');
+   p.style.setProperty('--drift',(Math.random()*100-50).toFixed(1)+'px');
+   p.style.setProperty('--rotation',(Math.random()*420-210).toFixed(0)+'deg');
+   if(season==='summer'&&star){p.style.bottom='auto';p.style.top='-28px'}
+   frag.append(p);
+  }
+  layer.replaceChildren(frag);
+ }
+ const banters=[
+  [['Bob','Heute nehme ich mir Zeit für mich.'],['Bruno','Gut. Meine Aufgaben erledigen sich dann vermutlich in deiner Freizeit.']],
+  [['Trixie-Belle','Jeder von uns ist einzigartig!'],['Spike','Zum Glück. Ich käme mit zwei von dir nicht klar.']],
+  [['Bert','Stille kann manchmal die beste Antwort sein.'],['Papagei','Das ist eine interessante Theorie. Ich werde sie nicht ausprobieren.']],
+  [['Bite','Ich habe meine Komfortzone verlassen.'],['Bob','Wohin?'],['Bite','Ins Bett. Die Couch war zu unbequem.']],
+  [['Bruno','Ich bin ein geborener Anführer.'],['Spike','Du führst bisher hauptsächlich Selbstgespräche.']],
+  [['Papagei','Ich sage nur, was alle denken.'],['Bert','Das Problem ist eher, dass du es dreimal sagst.']],
+  [['Bob','Gute Vorsätze sind doch ein Anfang.'],['Bite','Meiner war, weniger anzufangen. Läuft.']],
+  [['Spike','Realismus ist gescheiterter Optimismus.'],['Trixie-Belle','Und Sarkasmus ist Optimismus mit schlechtem Empfang.']],
+  [['Bert','Nicht alles, was glänzt, ist Gold.'],['Bruno','Deshalb habe ich mein Windrad noch nicht verkauft.']],
+  [['Trixie-Belle','Man muss auch mal loslassen.'],['Bob','Meine Decke ist davon ausdrücklich ausgenommen.']],
+  [['Bite','Ich kenne meine Grenzen.'],['Spike','Du kennst vor allem die Öffnungszeiten der Küche.']],
+  [['Papagei','Ich habe eine völlig neue Perspektive.'],['Bruno','Du sitzt auf dem Schrank.']],
+  [['Bruno','Heute wird Geschichte geschrieben.'],['Bert','Hoffentlich mit Radiergummi.']],
+  [['Bob','Manchmal reicht ein kleiner Schritt.'],['Trixie-Belle','Absolut! Aber bitte mit Glitzer.']]
+ ];
+ let lastDialogIndex=-1;
+ function renderBanter(){
+  const target=el('world-banter-lines');
+  const lines=banters[((selected*5)+Math.floor(selected/14))%banters.length];
+  const frag=document.createDocumentFragment();
+  for(const [name,quote] of lines){
+   const line=document.createElement('p');line.className='world-banter-line';
+   const label=document.createElement('b');label.textContent=name;
+   const body=document.createElement('span');body.textContent='„'+quote+'“';
+   line.append(label,body);frag.append(line);
+  }
+  target.replaceChildren(frag);
+ }
+ function resetBanter(){
+  el('world-banter-lines').hidden=true;
+  el('world-banter').setAttribute('aria-expanded','false');
+ }
+ function eventFor(d){
+  const m=d.getMonth(),n=d.getDate();
+  if(m===0&&n===1)return '🎉 Neujahr: Frische Vorsätze. Bruno übernimmt keine Garantie.';
+  if(m===3&&n===1)return '🤡 1. April: Heute ist sogar die Wahrheit verdächtig.';
+  if(m===9&&n===31)return '🎃 Halloween: Die Crew ist heute offiziell unheimlich.';
+  if(m===11&&n>=24&&n<=26)return '🎄 Weihnachten: Frieden auf Erden. Bei Bruno noch in Bearbeitung.';
+  if(m===11&&n===31)return '🎆 Silvester: Glückwunsch, du hast das Jahr überlebt!';
+  if(d.getDay()===5&&n===13)return '👀 Freitag, der 13.: Bruno behauptet, alles unter Kontrolle zu haben.';
+  return '';
+ }
+ function refresh(){
+  const date=effectiveDate();
+  const season=prefs.season==='auto'?seasonFor(date.getMonth()):prefs.season;
+  const light=prefs.light==='auto'?lightFor(new Date().getHours()):prefs.light;
+  const animate=prefs.motion&&!reduce.matches&&!document.hidden;
+  root.dataset.season=season;root.dataset.worldLight=light;root.dataset.worldMotion=animate?'on':'off';
+  el('world-season-icon').textContent=seasonNames[season][0];
+  el('world-season-label').textContent=seasonNames[season][1];
+  el('world-time-label').textContent=lightNames[light];
+  el('daily-home').dataset.crew=characterFor(homeIndex).name.toLowerCase();
+  el('character-frame').dataset.crew=characterFor(selected).name.toLowerCase();
+  particleLayer(layerPage,season,light,animate&&!dialog.open?(mobile.matches?18:28):0);
+  particleLayer(layerDialog,season,light,animate&&dialog.open?12:0);
+  if(dialog.open){
+   if(lastDialogIndex!==selected){resetBanter();renderBanter();lastDialogIndex=selected}
+   const event=eventFor(dates[selected]);el('world-event').hidden=!event;el('world-event').textContent=event;
+  }else if(lastDialogIndex!==-1){lastDialogIndex=-1;resetBanter()}
+ }
+ // Locally synthesized short UI sound effects, not songs. Sound is opt-in.
+ let audioCtx;
+ async function fx(kind){
+  if(!prefs.sound)return;
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+  try{
+   audioCtx=audioCtx||new Audio();
+   if(audioCtx.state==='suspended')await audioCtx.resume();
+   if(audioCtx.state!=='running')return;
+   const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+   const char=characterFor(selected).name;
+   const hover=kind==='figure';const buzz=hover&&(char==='Spike'||char==='Bite');
+   osc.type=buzz?'triangle':'sine';
+   osc.frequency.setValueAtTime(buzz?160:hover?410:560,t);
+   osc.frequency.exponentialRampToValueAtTime(buzz?240:hover?210:330,t+.12);
+   filter.type='lowpass';filter.frequency.value=buzz?520:1600;
+   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
+   osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+.18);
+   osc.onended=()=>{osc.disconnect();filter.disconnect();gain.disconnect()};
+  }catch{}
+ }
+ for(const [key,input] of Object.entries(fields)){
+  input.addEventListener('change',()=>{
+   prefs[key]=input.type==='checkbox'?input.checked:input.value;persist();refresh();
+   if(key==='sound'&&prefs.sound)fx('pop');
+  });
+ }
+ el('world-banter').addEventListener('click',()=>{
+  const target=el('world-banter-lines'),open=target.hidden;
+  if(open)renderBanter();
+  target.hidden=!open;el('world-banter').setAttribute('aria-expanded',String(open));
+ });
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#character-frame'))fx('figure');
+  else if(e.target.closest('.day,#daily-discover,#prev-day,#next-day,#world-banter,#nav-random,#random,#today'))fx('pop');
+  refresh();
+ });
+ document.addEventListener('change',e=>{if(e.target===el('month-picker'))refresh()});
+ el('calendar').addEventListener('touchend',refresh,{passive:true});
+ dialog.addEventListener('close',refresh);
+ new MutationObserver(refresh).observe(dialog,{attributes:true,attributeFilter:['open']});
+ document.addEventListener('visibilitychange',refresh);
+ for(const q of [reduce,mobile]){if(q.addEventListener)q.addEventListener('change',refresh);else if(q.addListener)q.addListener(refresh)}
+ setInterval(()=>{if(!document.hidden)refresh()},60000);
+ refresh();
+})();
+
