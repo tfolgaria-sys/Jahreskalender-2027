@@ -1,0 +1,42 @@
+/* Version 8: comic entrance and lively, staggered interjections. */
+.comic-home-greeting{position:absolute;z-index:3;top:3px;right:5px;max-width:85%;padding:7px 12px;border:2px solid #55445d;background:#fff2ba;color:#392a42;border-radius:17px 17px 3px 17px;font-size:clamp(12px,2.1vw,17px);font-weight:850;box-shadow:3px 3px 0 #64516b50;transform:rotate(5deg);pointer-events:none}
+.daily-art{position:relative}
+.comic-greeting{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.comic-greeting span{display:inline-block;background:#ffedb5;color:#443046;border:2px solid #735b76;border-radius:16px 16px 16px 3px;padding:5px 12px;font-weight:850;font-size:clamp(18px,3vw,25px);box-shadow:3px 3px 0 #9c83a54d;transform:rotate(-3deg)}
+.comic-greeting i{color:#bc7da2;font-size:27px;font-style:normal}
+.comic-chaos-title{font-size:clamp(16px,2.5vw,19px);margin:2px 0 10px}
+.comic-interjection{display:grid!important;grid-template-columns:38px minmax(0,1fr);column-gap:9px;row-gap:2px;align-items:center;position:relative;background:color-mix(in srgb,var(--comic-tint) 62%,white)!important;color:#352d3b;border-color:#fff!important;border-radius:14px 14px 14px 4px!important;padding:9px!important;max-width:96%;margin:0 0 9px!important;box-shadow:1px 3px 0 #57436320}
+.comic-interjection:nth-child(even){margin-left:auto!important;border-radius:14px 14px 4px 14px!important}
+.comic-interjection:nth-child(odd){margin-right:auto!important}
+.comic-mini-face{grid-row:1/3;position:relative;width:38px;height:38px;overflow:hidden;border-radius:12px;background:white}
+.comic-mini-face img{position:absolute;max-width:none;height:auto}
+.comic-interjection b,.comic-interjection>span:last-child{grid-column:2;min-width:0}
+.comic-interjection b{font-size:12px;color:#5d4564}
+.comic-interjection>span:last-child{font-size:14px;line-height:1.35}
+.comic-interjection.voice-active{outline:2px solid #926aa6;box-shadow:0 0 0 4px #a987bc33}
+.comic-toggle{display:flex;align-items:center;gap:9px;margin:0 0 16px;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:650}
+.comic-toggle input{width:20px;height:20px;accent-color:#65836d;flex:none}
+[data-theme=dark] .comic-interjection{background:color-mix(in srgb,var(--comic-tint) 16%,#303941)!important;color:#f5eef6;border-color:#50515e!important}
+[data-theme=dark] .comic-interjection b{color:#ead3f3}
+[data-world-motion=on] .comic-home-entry .daily-portrait{animation:comicBounce .95s both}
+[data-world-motion=on] .comic-home-entry .comic-home-greeting{animation:comicPop .55s .42s both}
+[data-world-motion=on] .comic-entry .character-crop{animation:comicBounce 1.05s both}
+[data-world-motion=on] .comic-entry .comic-greeting span{animation:comicPop .55s .28s both}
+[data-world-motion=on] .comic-entry .comic-greeting i{animation:comicStar .75s .42s both}
+[data-world-motion=on] .comic-interjection{animation:comicReply .48s var(--comic-delay,.2s) backwards}
+[data-world-motion=on] .comic-entry #character-frame[data-crew="spike"] .character-crop,[data-world-motion=on] .comic-entry #character-frame[data-crew="bite"] .character-crop{animation:comicFly 1s both}
+[data-world-motion=on] .comic-entry #character-frame[data-crew="bruno"] .character-crop{animation:comicBoss 1s both}
+[data-world-motion=on] .comic-entry #character-frame[data-crew="papagei"] .character-crop{animation:comicFly .85s both}
+[data-world-motion=on] .comic-entry #character-frame[data-crew="bert"] .character-crop{animation:comicWobble 1.2s both}
+[data-world-motion=on] .comic-talking .character-crop{animation:comicTalk .7s ease-in-out infinite alternate!important}
+[data-world-motion=on] .voice-banter-stage:not([hidden]) .voice-banter-frame{animation:comicTalk .75s ease-in-out infinite alternate}
+@keyframes comicBounce{0%{transform:translateY(25px) scale(.5,.8) rotate(-12deg);opacity:0}45%{transform:translateY(-13px) scale(1.11,.94) rotate(5deg);opacity:1}72%{transform:translateY(4px) scale(.94,1.05) rotate(-3deg)}100%{transform:none}}
+@keyframes comicFly{0%{transform:translate(-50px,-16px) rotate(-15deg) scale(.65);opacity:0}55%{transform:translate(12px,-12px) rotate(8deg) scale(1.05);opacity:1}80%{transform:translate(-5px,3px) rotate(-5deg)}100%{transform:none}}
+@keyframes comicBoss{0%{transform:scale(.3) rotate(-16deg);opacity:0}45%{transform:scale(1.12) rotate(8deg);opacity:1}70%{transform:scale(.94) rotate(-6deg)}100%{transform:none}}
+@keyframes comicWobble{0%{transform:scale(.6) rotate(-13deg);opacity:0}40%{transform:scale(1.08) rotate(9deg);opacity:1}65%{transform:rotate(-6deg)}100%{transform:none}}
+@keyframes comicPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(-3deg);opacity:1}}
+@keyframes comicStar{0%{transform:rotate(-90deg) scale(0)}70%{transform:rotate(25deg) scale(1.3)}100%{transform:none}}
+@keyframes comicReply{0%{transform:translateX(-11px) scale(.92);opacity:0}70%{transform:translateX(3px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
+@keyframes comicTalk{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-3px) rotate(1.5deg)}}
+@media(prefers-reduced-motion:reduce){.comic-entry *,.comic-home-entry *,.comic-interjection,.comic-talking .character-crop,.voice-banter-frame{animation:none!important}}
+

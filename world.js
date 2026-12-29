@@ -69,19 +69,24 @@
  let lastDialogIndex=-1;
  function renderBanter(){
   const target=el('world-banter-lines');
-  const lines=banters[((selected*5)+Math.floor(selected/14))%banters.length];
+  const base=banters[((selected*5)+Math.floor(selected/14))%banters.length];
+  const lead=characterFor(selected).name;
+  const interrupters=characters.filter(c=>c.name!==lead&&!base.some(([n])=>n===c.name));
+  const interrupter=interrupters[(selected+Math.floor(selected/7))%interrupters.length];
+  const retorts=['Moment mal! Wer hat hier eigentlich das letzte Wort?','Halt! Ich war noch nicht fertig mit Zuhören.','Äh, ja. Kann ich jetzt auch was sagen?','Einspruch! Obwohl ich keine Ahnung habe, wogegen.','Pssst! Ich habe gerade einen Gedanken. Selten genug.','Und ich? Ich wurde offensichtlich wieder nicht gefragt.','Also wirklich! Ich komme mir hier vor wie in einer Talkshow.'];
+  const lines=[...base,[interrupter.name,retorts[selected%retorts.length]]];
   const frag=document.createDocumentFragment();
   for(const [name,quote] of lines){
-   const line=document.createElement('p');line.className='world-banter-line';
+   const line=document.createElement('p');line.className='world-banter-line comic-interjection';line.style.setProperty('--comic-delay',(0.55+frag.childNodes.length*.32)+'s');line.style.setProperty('--comic-tint',characters.find(c=>c.name===name).tint);
    const label=document.createElement('b');label.textContent=name;
    const body=document.createElement('span');body.textContent='„'+quote+'“';
-   line.append(label,body);frag.append(line);
+   const face=document.createElement('span');face.className='comic-mini-face';portrait(face,characters.find(c=>c.name===name),true);line.append(face,label,body);frag.append(line);
   }
   target.replaceChildren(frag);
  }
  function resetBanter(){
   el('world-banter-lines').hidden=true;
-  el('world-banter').setAttribute('aria-expanded','false');
+
  }
  function eventFor(d){
   const m=d.getMonth(),n=d.getDate();
@@ -107,7 +112,7 @@
   particleLayer(layerPage,season,light,animate&&!dialog.open?(mobile.matches?18:28):0);
   particleLayer(layerDialog,season,light,animate&&dialog.open?12:0);
   if(dialog.open){
-   if(lastDialogIndex!==selected){resetBanter();renderBanter();lastDialogIndex=selected}
+   if(lastDialogIndex!==selected){renderBanter();el('world-banter-lines').hidden=false;lastDialogIndex=selected}
    const event=eventFor(dates[selected]);el('world-event').hidden=!event;el('world-event').textContent=event;
   }else if(lastDialogIndex!==-1){lastDialogIndex=-1;resetBanter()}
  }
@@ -138,14 +143,10 @@
    if(key==='sound'&&prefs.sound)fx('pop');
   });
  }
- el('world-banter').addEventListener('click',()=>{
-  const target=el('world-banter-lines'),open=target.hidden;
-  if(open)renderBanter();
-  target.hidden=!open;el('world-banter').setAttribute('aria-expanded',String(open));
- });
+
  document.addEventListener('click',e=>{
   if(e.target.closest('#character-frame'))fx('figure');
-  else if(e.target.closest('.day,#daily-discover,#prev-day,#next-day,#world-banter,#nav-random,#random,#today,#settings-open,#crew-album-open,#nav-album,#crew-treasure,#crew-game-start,.crew-game-tile'))fx('pop');
+  else if(e.target.closest('.day,#daily-discover,#prev-day,#next-day,#nav-random,#random,#today,#settings-open,#crew-album-open,#nav-album,#crew-treasure,#crew-game-start,.crew-game-tile'))fx('pop');
   refresh();
  });
  document.addEventListener('change',e=>{if(e.target===el('month-picker'))refresh()});
@@ -154,8 +155,10 @@
  new MutationObserver(refresh).observe(dialog,{attributes:true,attributeFilter:['open']});
  document.addEventListener('visibilitychange',refresh);
  for(const q of [reduce,mobile]){if(q.addEventListener)q.addEventListener('change',refresh);else if(q.addListener)q.addListener(refresh)}
+ window.ChaosWorld={refresh};
  setInterval(()=>{if(!document.hidden)refresh()},60000);
  refresh();
 })();
+
 
 

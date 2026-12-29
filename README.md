@@ -39,6 +39,14 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - Sammelalbum mit sieben Originalfiguren, zwölf versteckten Monatssternen, neun Erfolgen und vier freischaltbaren Accessoires (kleine Abzeichen am Figurenbild).
 - „Fang Bruno!“ – ein 15-Sekunden-Reaktionsspiel mit lokalem Rekord. Kein Konto, keine Käufe, keine externe Speicherung.
 
+## Version 8 – Comic-Chaos
+
+- Beim Start erscheint eine animierte Originalfigur mit „Was gibbet es?“. Gesprochen wird die Begrüßung erst nach einer geeigneten Interaktion; beim Öffnen eines Tages folgt automatisch die Begrüßung, das Tagesmotto und die Crew-Kommentare.
+- Deutlich stärker differenzierte Tonhöhen und Geschwindigkeiten, kleine Variationen pro Sprechrolle; individuell angepasste Stimmen bleiben erhalten. Die Stimmen sind weiterhin Geräte-TTS, keine synchronisierten Profi-Sprecher.
+- Hüpfende, flatternde und wackelnde Auftritte, Sprechgesten, mehr Blinzeln und Bewegung von Ohren, Flügeln und Fühlern.
+- Der Crew-Schlagabtausch erscheint automatisch in versetzten Comic-Sprechblasen mit Mini-Porträts und einer zusätzlichen Zwischenbemerkung. Die Stimmen folgen schnell nacheinander (kein überlappendes Audio).
+- Automatische Sprachausgabe lässt sich im Zahnrad unter Charakterstimmen deaktivieren; der Sound-Schalter stoppt automatische Sprache ebenfalls. Bei reduzierter Bewegung bleiben Inhalte sichtbar.
+
 ## Funktionen
 
 - 12 pastellfarbene Monatskacheln und 365 wählbare Tage.
@@ -56,11 +64,13 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 - `world.css`, `world.js` – saisonale Effekte, Tageslichtstimmungen und Crew-Dialoge
 - `rig.css`, `rig.js` – lokal animierte Originalporträts und Berührungsreaktionen
 - `voice.css`, `voice.js` – Stimmenauswahl, Sprachausgabe, Stimmproben und Crew-Dialoge
+- `comic.css` – Comic-Auftritte, Begrüßung und versetzte Crew-Sprechblasen
 - `crew.css`, `crew.js` – Zahnradmenü, Sammelalbum, Erfolge und Minispiel
 - `assets/figuren.png` – Original-Gruppenbild
 - `assets/bruno.jpeg` – Bruno-Originalbild
 
 Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzungslizenz wurde nicht erteilt.
+
 
 
 

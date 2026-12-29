@@ -53,7 +53,7 @@ function fillDialog(){
  const c=characterFor(selected);get('dialog-date').textContent=dates[selected].toLocaleDateString('de-DE',{dateStyle:'full'});get('character-name').textContent=c.name;get('character-role').textContent=c.role;get('motto-bubble-label').textContent=c.name+' sagt';get('motto-message').textContent=quotes[selected];get('voice-line').textContent=voiceComment(selected);get('voice-line').hidden=!voiceComment(selected);get('egg-message').hidden=true;get('mood-select').value='';get('mood-message').hidden=true;eggTaps=0;get('motto-scene').style.setProperty('--scene',c.tint);portrait(get('character-crop'),c);get('dialog-status').textContent='';get('prev-day').disabled=selected===0;get('next-day').disabled=selected===364;updateDialogFavorite();
 }
 function updateDialogFavorite(){const active=favorites.has(selected);get('dialog-favorite').textContent=active?'♥ Gemerkt':'♡ Merken';get('dialog-favorite').setAttribute('aria-pressed',String(active));}
-function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;}
+function openMotto(){const dialog=get('motto-dialog');fillDialog();if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden';get('dialog-close').focus({preventScroll:true})}dialog.scrollTop=0;window.ChaosVoice?.openDay();}
 function chooseDay(i){select(i,false);shownMonth=dates[i].getMonth();renderView();openMotto()}
 get('motto-dialog').addEventListener('close',()=>{document.body.style.overflow='';if(window.ChaosVoice)window.ChaosVoice.stopDialog();else if('speechSynthesis' in window)speechSynthesis.cancel();get('dialog-speak').textContent='Vorlesen';});
 get('motto-dialog').addEventListener('click',e=>{if(e.target===get('motto-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
@@ -140,6 +140,7 @@ if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!t
 else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!themeOverride)applyTheme()});
 shownMonth=dates[homeIndex].getMonth();
 applyTheme();renderHome();syncIntensity();select(homeIndex);renderView();
+
 
 
 

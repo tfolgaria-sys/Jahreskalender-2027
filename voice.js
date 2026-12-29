@@ -6,24 +6,29 @@
  const synth=window.speechSynthesis;
  const Speech=window.SpeechSynthesisUtterance;
  const supported=!!synth&&typeof Speech==='function';
+ const oldDefaults={Bob:[.85,.86],'Trixie-Belle':[1.3,1.02],Bert:[.75,.78],Spike:[1.1,1.12],Bite:[.65,.85],Bruno:[1.35,1.08],Papagei:[1.55,1.2]};
  const profiles={
-  Bob:{pitch:.85,rate:.86,description:'Ruhig, trocken und gemütlich.',sample:'Ich könnte heute Großes vollbringen. Aber die Couch hat ein überzeugendes Gegenangebot.'},
-  'Trixie-Belle':{pitch:1.3,rate:1.02,description:'Hell, optimistisch und ein bisschen frech.',sample:'Alles wird gut! Und falls nicht, streuen wir einfach ein bisschen Glitzer darüber.'},
-  Bert:{pitch:.75,rate:.78,description:'Tiefgründig, sanft und nachdenklich.',sample:'Manchmal ist der Umweg der schönste Teil des Weges. Vor allem, wenn dort Kuchen steht.'},
-  Spike:{pitch:1.1,rate:1.12,description:'Schnell, spitz und trocken.',sample:'Ich würde ja etwas Nettes sagen. Aber dann wäre das Gespräch direkt langweilig.'},
-  Bite:{pitch:.65,rate:.85,description:'Tief, gemütlich und genüsslich zynisch.',sample:'Ich nehme das Leben nicht zu ernst. Es nimmt mich schließlich auch nicht ernst.'},
-  Bruno:{pitch:1.35,rate:1.08,description:'Energiegeladen, herrisch und herrlich übertrieben.',sample:'Ich bin hier der Boss! Alle anderen haben das nur noch nicht mitbekommen.'},
-  Papagei:{pitch:1.55,rate:1.2,description:'Hell, schnell und vorlaut.',sample:'Ich sage nur, was alle denken. Und sicherheitshalber wiederhole ich es auch noch mal.'}
+  Bob:{pitch:.68,rate:.79,description:'Tiefer, gemütlicher Comic-Brummbär.',sample:'Ich könnte heute Großes vollbringen. Aber die Couch hat ein überzeugendes Gegenangebot.'},
+  'Trixie-Belle':{pitch:1.78,rate:1.15,description:'Quietschvergnügt, glitzernd und frech.',sample:'Alles wird gut! Und falls nicht, streuen wir einfach ein bisschen Glitzer darüber.'},
+  Bert:{pitch:1.13,rate:.71,description:'Verträumt, weich und genüsslich langsam.',sample:'Manchmal ist der Umweg der schönste Teil des Weges. Vor allem, wenn dort Kuchen steht.'},
+  Spike:{pitch:1.44,rate:1.37,description:'Nervöser, schneller Schnaken-Schnatterer.',sample:'Ich würde ja etwas Nettes sagen. Aber dann wäre das Gespräch direkt langweilig.'},
+  Bite:{pitch:.48,rate:.94,description:'Tiefer Comic-Bass mit trockenem Humor.',sample:'Ich nehme das Leben nicht zu ernst. Es nimmt mich schließlich auch nicht ernst.'},
+  Bruno:{pitch:1.62,rate:1.25,description:'Kleiner, aufgeregter Boss mit großen Ansagen.',sample:'Ich bin hier der Boss! Alle anderen haben das nur noch nicht mitbekommen.'},
+  Papagei:{pitch:1.94,rate:1.45,description:'Quiekender, vorlauter Turbo-Papagei.',sample:'Ich sage nur, was alle denken. Und sicherheitshalber wiederhole ich es auch noch mal.'}
  };
  const names=Object.keys(profiles),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
- let saved={};
- try{const x=JSON.parse(localStorage.getItem('chaos-voices-v6')||'{}');if(x&&typeof x==='object')saved=x}catch{}
+ let saved={},migrating=false,auto=true;
+ try{const v8=localStorage.getItem('chaos-voices-v8');migrating=!v8;const x=JSON.parse(v8||localStorage.getItem('chaos-voices-v6')||'{}');auto=localStorage.getItem('chaos-auto-voice-v8')!=='off';if(x&&typeof x==='object')saved=x}catch{}
  const settings={};
  for(const name of names){
   const p=profiles[name],s=saved[name]||{};
-  settings[name]={pitch:typeof s.pitch==='number'&&Number.isFinite(s.pitch)?clamp(s.pitch,.5,1.8):p.pitch,rate:typeof s.rate==='number'&&Number.isFinite(s.rate)?clamp(s.rate,.65,1.35):p.rate,uri:typeof s.uri==='string'?s.uri:''};
+  settings[name]={pitch:typeof s.pitch==='number'&&Number.isFinite(s.pitch)?(migrating&&s.pitch===oldDefaults[name][0]?p.pitch:clamp(s.pitch,.45,2)):p.pitch,rate:typeof s.rate==='number'&&Number.isFinite(s.rate)?(migrating&&s.rate===oldDefaults[name][1]?p.rate:clamp(s.rate,.6,1.5)):p.rate,uri:typeof s.uri==='string'?s.uri:''};
  }
- function save(){try{localStorage.setItem('chaos-voices-v6',JSON.stringify(settings))}catch{}}
+ function save(){try{localStorage.setItem('chaos-voices-v8',JSON.stringify(settings))}catch{}}
+ save();
+ const autoField=el('voice-auto');autoField.checked=auto;
+ autoField.addEventListener('change',()=>{auto=autoField.checked;try{localStorage.setItem('chaos-auto-voice-v8',auto?'on':'off')}catch{}if(!auto&&mode==='auto')stop()});
+ el('world-sound').addEventListener('change',()=>{if(!el('world-sound').checked&&mode==='auto')stop()});
  let voices=[];
  function updateVoices(){
   try{voices=supported?synth.getVoices().filter(v=>/^de(?:-|_|$)/i.test(v.lang||'')).sort((a,b)=>Number(b.localService)-Number(a.localService)||a.name.localeCompare(b.name,'de')):[]}catch{voices=[]}
@@ -54,16 +59,17 @@
   populateVoiceChoices();
  }
  function writeStatus(where,text){el(where==='preview'?'voice-settings-status':'dialog-status').textContent=text}
- let generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
+ let welcomed=false,generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
  const controls={motto:el('dialog-speak'),banter:el('voice-banter-play'),preview:el('voice-preview')};
- const normal={motto:'Vorlesen',banter:'🔊 Dialog anhören',preview:'▶ Stimmprobe'};
+ const normal={motto:'Vorlesen',banter:'🔊 Dialog wiederholen',preview:'▶ Stimmprobe'};
  const activeText={motto:'■ Stopp',banter:'■ Dialog stoppen',preview:'■ Stopp'};
  function syncButtons(){
   for(const [key,btn] of Object.entries(controls)){
-   btn.textContent=mode===key?activeText[key]:normal[key];btn.setAttribute('aria-pressed',String(mode===key));
+   const active=mode===key||(mode==='auto'&&key!=='preview');btn.textContent=active?activeText[key]:normal[key];btn.setAttribute('aria-pressed',String(active));
   }
  }
  function clearActive(){
+  el('character-frame').classList.remove('comic-talking');
   if(activeTarget)window.ChaosRig?.setSpeaking(activeTarget,false);
   activeTarget=null;
   if(activeLine)activeLine.classList.remove('voice-active');
@@ -82,7 +88,8 @@
  }
  function activate(item,kind,index){
   clearActive();
-  if(kind==='motto'){activeTarget=el('character-crop')}
+  if(kind==='home'){activeTarget=el('daily-portrait');}
+  else if(kind==='motto'||kind==='intro'){activeTarget=el('character-crop');el('character-frame').classList.add('comic-talking');}
   else if(kind==='banter'){
    const stage=el('voice-banter-stage');stage.hidden=false;
    el('voice-banter-name').textContent=item.name;
@@ -95,17 +102,18 @@
  // Queue all utterances directly from the user's tap; this avoids needing
  // a second browser permission/activation for each reply on touch devices.
  function startQueue(items,kind){
-  if(mode===kind){stop();return}
+  if(mode===kind&&kind!=='auto'){stop();return}
   if(!supported){writeStatus(kind,'Sprachwiedergabe wird auf diesem Gerät nicht unterstützt. Die Texte bleiben lesbar.');return}
   if(!items.length)return;
   stop();mode=kind;const token=generation;syncButtons();writeStatus(kind,'');
   try{
    utterances=items.map((item,index)=>{
     const u=new Speech(item.text),p=settings[item.name],v=voiceFor(item.name);
-    u.lang=v?.lang||'de-DE';if(v)u.voice=v;u.pitch=p.pitch;u.rate=p.rate;u.volume=1;
+    u.lang=v?.lang||'de-DE';if(v)u.voice=v;const flavor=item.kind==='intro'?1.06:item.kind==='banter'?(index%2?1.06:.96):1;
+    u.pitch=clamp(p.pitch*flavor,.45,2);u.rate=clamp(p.rate*(item.kind==='banter'?1.06:1),.6,1.5);u.volume=.9;
     u.onstart=()=>{
      if(token!==generation)return;
-     activate(item,kind,index);
+     activate(item,item.kind||kind,item.lineIndex??index);
      deadline(token,Math.max(15000,item.text.length*180/p.rate+8000));
     };
     u.onboundary=()=>{if(token===generation&&activeTarget)window.ChaosRig?.speechPulse(activeTarget)};
@@ -124,9 +132,21 @@
    for(const u of utterances)synth.speak(u);
   }catch{stop('Die Sprachwiedergabe konnte nicht gestartet werden.')}
  }
- function toggleMotto(){const name=characterFor(selected).name;startQueue([{name,text:fullMotto(selected)}],'motto')}
+ function toggleMotto(){if(mode==='auto'){stop();return}const name=characterFor(selected).name;startQueue([{name,text:fullMotto(selected)}],'motto')}
  function stopDialog(){if(mode)stop()}
- window.ChaosVoice={toggleMotto,stopDialog};
+ function animateEntry(){
+  const scene=el('motto-scene');scene.classList.remove('comic-entry');void scene.offsetWidth;scene.classList.add('comic-entry');
+  window.ChaosRig?.react(el('character-crop'),'entrance');
+ }
+ function banterItems(){return [...el('world-banter-lines').children].map((line,i)=>({name:line.querySelector('b')?.textContent?.trim(),text:line.querySelector('span:last-child')?.textContent?.trim().replace(/^[„“"]|[„“"]$/g,''),kind:'banter',lineIndex:i})).filter(item=>profiles[item.name]&&item.text)}
+ function openDay(){
+  welcomed=true;
+  window.ChaosWorld?.refresh();animateEntry();syncBanter();
+  if(!auto||!el('world-sound').checked||!supported)return;
+  const name=characterFor(selected).name;
+  startQueue([{name,text:'Was gibbet es?!',kind:'intro'},{name,text:quotes[selected],kind:'motto'},...banterItems()],'auto');
+ }
+ window.ChaosVoice={toggleMotto,stopDialog,openDay};
  controls.preview.addEventListener('click',()=>{const name=charField.value;startQueue([{name,text:profiles[name].sample}],'preview')});
  charField.addEventListener('change',()=>{if(mode==='preview')stop();syncProfile()});
  voiceField.addEventListener('change',()=>{settings[charField.value].uri=voiceField.value;save();if(mode==='preview')stop()});
@@ -137,16 +157,20 @@
  function syncBanter(){
   const visible=!lines.hidden&&lines.children.length>0;
   el('voice-banter-controls').hidden=!visible;
-  if(!visible&&mode==='banter')stop();
+  if(!visible&&(mode==='banter'||mode==='auto'))stop();
  }
- controls.banter.addEventListener('click',()=>{
-  const items=[...lines.children].map(line=>({name:line.querySelector('b')?.textContent?.trim(),text:line.querySelector('span')?.textContent?.trim().replace(/^[„“"]|[„“"]$/g,'')})).filter(item=>profiles[item.name]&&item.text);
-  startQueue(items,'banter');
- });
+ controls.banter.addEventListener('click',()=>{if(mode==='auto'){stop();return}startQueue(banterItems(),'banter')});
  new MutationObserver(syncBanter).observe(lines,{attributes:true,attributeFilter:['hidden'],childList:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)stop()});
  if(supported){if(synth.addEventListener)synth.addEventListener('voiceschanged',updateVoices);else synth.onvoiceschanged=updateVoices}
- else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.preview.disabled=true;controls.banter.disabled=true;controls.motto.disabled=true}
+ else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.preview.disabled=true;controls.banter.disabled=true;controls.motto.disabled=true;autoField.disabled=true}
+ document.addEventListener('click',e=>{
+  if(el('settings-dialog').open||el('crew-album').open){if(mode==='home')stop();return}
+  if(welcomed||el('motto-dialog').open||!auto||!supported||!el('world-sound').checked)return;
+  welcomed=true;startQueue([{name:characterFor(homeIndex).name,text:'Was gibbet es?!',kind:'home'}],'home');
+ });
  updateVoices();syncProfile();syncButtons();syncBanter();
+ const home=el('daily-home');home.classList.add('comic-home-entry');window.ChaosRig?.react(el('daily-portrait'),'entrance');
 })();
+
 

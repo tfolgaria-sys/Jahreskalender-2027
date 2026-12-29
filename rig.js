@@ -80,18 +80,18 @@
  }
  function stop(r){if(r.raf)cancelAnimationFrame(r.raf);r.raf=0;if(r.canvas)r.canvas.hidden=true}
  function dispose(r){stop(r);clearTimeout(r.timer);r.dead=true}
- function plan(r){clearTimeout(r.timer);if(!r.dead)r.timer=setTimeout(()=>{if(allowed(r.target)&&!r.raf&&!r.speaking)play(r,'idle');plan(r)},4800+Math.random()*4200)}
+ function plan(r){clearTimeout(r.timer);if(!r.dead)r.timer=setTimeout(()=>{if(allowed(r.target)&&!r.raf&&!r.speaking)play(r,'idle');plan(r)},2500+Math.random()*3600)}
  function amplitude(type,mode,t){
   const pulse=Math.sin(Math.PI*t),blink=Math.max(0,1-Math.abs(t-.34)/.17);
   if(type==='eye')return (mode==='tired'?Math.max(0,1-Math.abs(t-.5)/.42):blink)*.97;
-  if(type==='mouth')return (mode==='good'?1:mode==='tap'?.78:mode==='thoughtful'?.32:mode==='annoyed'?-.45:0)*pulse;
-  if(mode==='idle')return Math.sin(t*Math.PI*2)*.34*pulse;
-  return Math.sin(t*Math.PI*(mode==='annoyed'?7:4))*(mode==='annoyed'?1:mode==='tired'?.25:.8)*pulse;
+  if(type==='mouth')return (mode==='good'||mode==='entrance'?1:mode==='tap'?.92:mode==='thoughtful'?.32:mode==='annoyed'?-.45:0)*pulse;
+  if(mode==='idle')return Math.sin(t*Math.PI*3)*.52*pulse;
+  return Math.sin(t*Math.PI*(mode==='annoyed'?7:mode==='entrance'?6:4))*(mode==='annoyed'||mode==='entrance'?1:mode==='tired'?.25:.9)*pulse;
  }
  function play(r,mode){
   if(!r.ready||r.speaking||!allowed(r.target))return;
   stop(r);r.canvas.hidden=false;
-  const start=performance.now(),duration=mode==='tired'?1250:mode==='idle'?850:1050;
+  const start=performance.now(),duration=mode==='tired'?1250:mode==='idle'?950:mode==='entrance'?1250:1050;
   let previous=-Infinity;
   function tick(now){
    if(r.dead||!allowed(r.target)){stop(r);return}
@@ -128,12 +128,12 @@
     const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
     ctx.drawImage(img,x,y,w,h,0,0,W,H);
     r.base=ctx.getImageData(0,0,W,H);r.ctx=ctx;r.canvas=canvas;r.patches=buildPatches(cfg,crop,W,H);
-    target.append(canvas);r.ready=true;plan(r);if(r.speaking)talk(r);
+    target.append(canvas);r.ready=true;plan(r);if(r.speaking)talk(r);else if(r.pending){const action=r.pending;r.pending=null;play(r,action)}
    }catch{/* Original image remains as fallback. */}
   }
   if(img.complete&&img.naturalWidth)ready();else img.addEventListener('load',ready,{once:true});
  }
- function react(target,mode='tap'){const r=rigs.get(target);if(r)play(r,mode)}
+ function react(target,mode='tap'){const r=rigs.get(target);if(r){if(r.ready)play(r,mode);else r.pending=mode}}
  // Approximate speech articulation based on word boundaries and a rhythmic fallback.
  function talk(r){
   if(!r.ready||!r.speaking||!allowed(r.target))return;
@@ -147,7 +147,7 @@
     const rhythm=.32+.32*Math.sin(elapsed*20)+.23*Math.sin(elapsed*32);
     const attack=Math.max(0,1-since/.19)*.36;
     const strength=clamp(rhythm+attack,.05,.95);
-    for(const p of r.patches){if(p.type==='mouth')renderPatch(r.ctx,r.base,p,strength,true)}
+    for(const p of r.patches){if(p.type==='mouth')renderPatch(r.ctx,r.base,p,strength,true);else if(p.type==='eye'){const blink=Math.max(0,1-Math.abs(elapsed%3.2-2.8)/.13);if(blink>.01)renderPatch(r.ctx,r.base,p,blink*r.blinkStrength)}else{const sway=Math.sin(elapsed*6)*.44+Math.sin(elapsed*11)*.16;renderPatch(r.ctx,r.base,p,sway)}}
    }
    r.raf=requestAnimationFrame(tick);
   }
@@ -164,5 +164,6 @@
  document.addEventListener('change',e=>{if(e.target.id==='mood-select'&&e.target.value)react(document.getElementById('character-crop'),e.target.value);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of ['daily-portrait','character-crop','voice-banter-portrait']){const r=rigs.get(document.getElementById(id));if(r)stop(r)}});
 })();
+
 
 
