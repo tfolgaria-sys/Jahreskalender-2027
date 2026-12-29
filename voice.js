@@ -32,8 +32,8 @@
  save();
  const styleField=el('voice-style');styleField.value=style;styleField.addEventListener('change',()=>{style=styleField.value;try{localStorage.setItem('chaos-voice-style-v10',style)}catch{}if(mode)stop()});
  const autoField=el('voice-auto');autoField.checked=auto;
- autoField.addEventListener('change',()=>{auto=autoField.checked;try{localStorage.setItem('chaos-auto-voice-v8',auto?'on':'off')}catch{}if(!auto&&mode==='auto')stop()});
- el('world-sound').addEventListener('change',()=>{if(!el('world-sound').checked&&mode==='auto')stop()});
+ autoField.addEventListener('change',()=>{auto=autoField.checked;try{localStorage.setItem('chaos-auto-voice-v8',auto?'on':'off')}catch{}if(!auto&&(mode==='auto'||mode==='surprise'))stop()});
+ el('world-sound').addEventListener('change',()=>{if(!el('world-sound').checked&&(mode==='auto'||mode==='surprise'))stop()});
  let voices=[];
  function updateVoices(){
   try{voices=supported?synth.getVoices().filter(v=>/^de(?:-|_|$)/i.test(v.lang||'')).sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(/premium|enhanced|erweitert|hochwertig|siri/i.test(b.name))-Number(/premium|enhanced|erweitert|hochwertig|siri/i.test(a.name))||a.name.localeCompare(b.name,'de')):[]}catch{voices=[]}
@@ -64,7 +64,8 @@
   populateVoiceChoices();
  }
  function writeStatus(where,text){el(where==='preview'?'voice-settings-status':'dialog-status').textContent=text}
- let pendingDay=false,welcomed=false,generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
+ let recorded=null,pendingDay=false,welcomed=false,generation=0,mode=null,activeTarget=null,activeLine=null,watchdog=0,utterances=[];
+ const recordings=Object.fromEntries(names.map(name=>[name,'assets/voices/'+name.toLowerCase()+'.mp3']));
  const controls={motto:el('dialog-speak'),banter:el('voice-banter-play'),preview:el('voice-preview')};
  const normal={motto:'Vorlesen',banter:'🔊 Dialog wiederholen',preview:'▶ Stimmprobe'};
  const activeText={motto:'■ Stopp',banter:'■ Dialog stoppen',preview:'■ Stopp'};
@@ -82,6 +83,7 @@
  }
  function stop(message=''){
   const prior=mode;++generation;clearTimeout(watchdog);watchdog=0;
+  if(recorded){recorded.pause();recorded.onended=null;recorded.onerror=null;recorded=null}
   clearActive();mode=null;utterances=[];
   el('voice-banter-stage').hidden=true;syncButtons();
   if(prior&&supported){try{synth.cancel()}catch{}}
@@ -156,8 +158,26 @@
   if(automatic){pendingDay=true;syncButtons();return}
   playDay();
  }
- window.ChaosVoice={toggleMotto,stopDialog,openDay,isBusy:()=>!!mode,surprise:(name,text,automatic=false)=>{if(automatic&&(mode||pendingDay||!auto)||!el('world-sound').checked)return;if(!automatic&&mode)stop();if(supported)startQueue([{name,text}],'surprise')}};
- controls.preview.addEventListener('click',()=>{const name=charField.value;startQueue([{name,text:profiles[name].sample}],'preview')});
+ function playRecording(name,text,kind,automatic=false){
+  if(mode===kind&&!automatic){stop();return}
+  if(mode&&automatic)return;
+  if(style!=='natural'||!recordings[name]||typeof Audio!=='function'){
+   if(supported)startQueue([{name,text}],kind);return;
+  }
+  stop();mode=kind;const token=generation;syncButtons();
+  try{
+   const player=new Audio(recordings[name]);recorded=player;player.preload='none';
+   const failed=()=>{if(token!==generation)return;stop();if(!automatic&&supported)startQueue([{name,text}],kind)};
+   player.onended=()=>{if(token===generation)stop()};player.onerror=failed;
+   deadline(token,15000);
+   const p=player.play();if(p&&typeof p.catch==='function')p.catch(failed);
+  }catch{if(token===generation){stop();if(!automatic&&supported)startQueue([{name,text}],kind)}}
+ }
+ window.ChaosVoice={toggleMotto,stopDialog,openDay,isBusy:()=>!!mode,surprise:(name,text,automatic=false)=>{
+  if((automatic&&(mode||pendingDay||!auto))||!el('world-sound').checked)return;
+  playRecording(name,text,'surprise',automatic)
+ }};
+ controls.preview.addEventListener('click',()=>{const name=charField.value;playRecording(name,profiles[name].sample,'preview')});
  charField.addEventListener('change',()=>{if(mode==='preview')stop();syncProfile()});
  voiceField.addEventListener('change',()=>{settings[charField.value].uri=voiceField.value;save();if(mode==='preview')stop()});
  for(const type of ['pitch','rate'])el('voice-'+type).addEventListener('input',e=>{settings[charField.value][type]=Number(e.target.value);save();el('voice-'+type+'-label').textContent=Number(e.target.value).toFixed(2).replace('.',',')+(type==='rate'?'×':'')});
@@ -173,10 +193,10 @@
  new MutationObserver(syncBanter).observe(lines,{attributes:true,attributeFilter:['hidden'],childList:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode)stop()});
  if(supported){if(synth.addEventListener)synth.addEventListener('voiceschanged',updateVoices);else synth.onvoiceschanged=updateVoices}
- else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.preview.disabled=true;controls.banter.disabled=true;controls.motto.disabled=true;autoField.disabled=true}
+ else {el('voice-settings-status').textContent='Dieser Browser bietet keine Sprachwiedergabe.';controls.banter.disabled=true;controls.motto.disabled=true}
  el('motto-scene').addEventListener('click',()=>{if(pendingDay)playDay()});
  document.addEventListener('click',e=>{
-  if(el('settings-dialog').open||el('crew-album').open){if(mode==='home')stop();return}
+  if(el('settings-dialog').open||el('crew-album').open){if(mode==='home'||mode==='surprise')stop();return}
   if(welcomed||el('motto-dialog').open||!auto||!supported||!el('world-sound').checked)return;
   welcomed=true;startQueue([{name:characterFor(homeIndex).name,text:'Was gibbet es?!',kind:'home'}],'home');
  });

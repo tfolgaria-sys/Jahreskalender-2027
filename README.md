@@ -57,7 +57,7 @@ Das vorhandene Originalbild wird lokal in kleinen Bereichen animiert: Augenlider
 ## Version 10 – Chaos-Crew Alive
 
 - Überraschungsauftritte aller zehn Originalfiguren mit animierten Mini-Porträts, wechselnden Sprüchen, Soundeffekt und optionalem Vorlesen. Zufällige Auftritte auf Startseite und im Motto; im Zahnrad zwischen wild, gelegentlich und aus wählen.
-- Natürlichere Systemstimmen mit weniger extremer Modulation, bevorzugter Auswahl hochwertiger lokaler Stimmen und umschaltbarem überdrehtem Comicmodus.
+- Zehn vorbereitete deutsche KI-Comic-Zwischenrufe (je eine individuelle fiktive Charakterstimme, MP3, rund 420 KB insgesamt) für Überraschungen und Stimmproben. Natürlichere Systemstimmen als Rückfall und für Tagesmottos/wechselnde Dialoge; umschaltbarer überdrehter Comicmodus. Die Aufnahmen sind technisch geprüft, eine akustische Qualitätskontrolle steht noch aus.
 - Private Urlaubstage: über das Zahnrad oder einen URL-Fragment-Import. Markierungen in Türkis, Urlaubshinweis im Motto und nächster Urlaubstag. Termine bleiben im lokalen Browser; kein Google-Kalender-Zugriff durch die Website, kein persönlicher Termin im Repository. Import ist ein Snapshot, keine laufende Synchronisierung.
 - Bisherige Funktionen bleiben erhalten. Zufällige Auftritte nutzen vorhandene Bilder und CSS; keine zusätzlichen GIF-Dateien erforderlich.
 
