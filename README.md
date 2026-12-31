@@ -96,3 +96,11 @@ Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzun
 
 
 
+
+
+## Version 12 – Kaffee, Karten und Kuschelchaos
+- Die dauerhaft sichtbare Begrüßungsblase ist entfernt; das Tagesmotto bleibt unverändert. Montag bis Donnerstag vor 09:00 erscheint Morgen-Meike zusätzlich zur eigentlichen Tagesfigur (Gerätezeit beim Öffnen, wegklickbar).
+- Zahnrad: lokaler Import einer Google-Kalender-ICS-Datei (ZIP vorher entpacken). Einzeltermine und ganztägige Mehrtageszeiträume 2027 erscheinen als Hinweise. Ganztägige Urlaub/Holiday/Ferien/Vacation-Titel können optional zu privaten Urlaubstagen ergänzt werden. Serientermine werden gemeldet und übersprungen. Uhrzeiten mit TZID ohne UTC-Konvertierung bleiben in der angegebenen Kalenderzeit. Kein OAuth, keine Live-Synchronisation, keine Übermittlung der Inhalte. Importierte Daten bleiben auf dem jeweiligen Gerät.
+- Im Album: Memory mit 6 oder 10 Paaren, Versuchen, Bestleistung, sarkastischen Figurenkommentaren und 12 illustrierten, gemütlichen Sammelbildern. Dynamische Spielkommentare nutzen die Gerätestimme, wenn aktiviert.
+- Figuren erhalten individuelle Bewegungsmuster zusätzlich zu bestehenden Rigs und Sprite-Animationen; im wilden Modus spontan mehr Zwischenrufe und zweite Figuren im Cameo.
+- Neue Bilddateien sind komprimierte WebP-Dateien. Einstellungen für reduzierte Bewegung und Sound bleiben erhalten.

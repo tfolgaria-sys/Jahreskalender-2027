@@ -40,7 +40,7 @@
  function runFor(d){if(!days.has(iso(d)))return null;let start=new Date(d),end=new Date(d);while(days.has(iso(add(start,-1))))start=add(start,-1);while(days.has(iso(add(end,1))))end=add(end,1);const offset=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/86400000),length=Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1;return {offset,length,start,end}}
  function reply(i){const d=dates[i],period=runFor(d);if(!period)return '';if(d.getDay()===5)return 'Urlaub UND Freitag frei? Stimmungsmeike hat gerade die doppelte Portion gute Laune bestellt!';return jokes[(period.offset+Math.floor(i/31)*7)%jokes.length]}
  function formatRanges(){const sorted=[...days].sort(),parts=[];for(let i=0;i<sorted.length;){let start=sorted[i],end=start;i++;while(i<sorted.length&&iso(add(parseDate(end),1))===sorted[i])end=sorted[i++];parts.push(start===end?start:start+'..'+end)}return parts.join('\n')}
- window.ChaosHoliday={reply,isHoliday:i=>!!dates[i]&&days.has(iso(dates[i]))};
+ window.ChaosHoliday={merge(values){for(const value of values)if(parseDate(value))days.add(value);save();render()},reply,isHoliday:i=>!!dates[i]&&days.has(iso(dates[i]))};
  function save(){try{localStorage.setItem(key,JSON.stringify([...days].sort()))}catch{}}
  function render(){
   dates.forEach((d,i)=>{const active=days.has(iso(d)),b=buttons[i];b.classList.toggle('private-holiday',active);b.setAttribute('aria-label',d.toLocaleDateString('de-DE',{dateStyle:'full'})+(active?' · Urlaub':''));});
@@ -64,4 +64,5 @@
  new MutationObserver(syncDay).observe(el('dialog-date'),{childList:true});
  render();
 })();
+
 

@@ -178,7 +178,6 @@
  }
  function openDay(automatic=false){
   welcomed=true;window.ChaosWorld?.refresh();animateEntry();syncBanter();
-  el('motto-scene').querySelector('.comic-greeting span').textContent=characterFor(selected).name==='Meike'?'Freitag frei! Was gibbet es?':'Was gibbet es?';
   if(!auto||!el('world-sound').checked||(!supported&&!window.ChaosNarration?.capable()))return;
   if(automatic){pendingDay=true;syncButtons();return}
   playDay();
@@ -198,7 +197,7 @@
    const p=player.play();if(p&&typeof p.catch==='function')p.catch(failed);
   }catch{if(token===generation){stop();if(!automatic&&supported)startQueue([{name,text}],kind)}}
  }
- window.ChaosVoice={toggleMotto,stopDialog,openDay,isBusy:()=>!!mode,surprise:(name,text,automatic=false)=>{
+ window.ChaosVoice={comment:(name,text)=>{if(supported&&el("world-sound").checked&&auto&&profiles[name]){if(mode==="memory")stop();startQueue([{name,text}],"memory")}},toggleMotto,stopDialog,openDay,isBusy:()=>!!mode,surprise:(name,text,automatic=false)=>{
   if((automatic&&(mode||pendingDay||!auto))||!el('world-sound').checked)return;
   playRecording(name,text,'surprise',automatic)
  }};
@@ -230,6 +229,7 @@
  updateVoices();syncProfile();syncButtons();syncBanter();
  const home=el('daily-home');home.classList.add('comic-home-entry');window.ChaosRig?.react(el('daily-portrait'),'entrance');
 })();
+
 
 
 

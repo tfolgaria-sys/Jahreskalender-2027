@@ -80,7 +80,7 @@
  }
  function stop(r){if(r.raf)cancelAnimationFrame(r.raf);r.raf=0;if(r.canvas)r.canvas.hidden=true}
  function dispose(r){stop(r);clearTimeout(r.timer);r.dead=true}
- function plan(r){clearTimeout(r.timer);if(!r.dead)r.timer=setTimeout(()=>{if(allowed(r.target)&&!r.raf&&!r.speaking)play(r,'idle');plan(r)},2500+Math.random()*3600)}
+ function plan(r){clearTimeout(r.timer);if(!r.dead)r.timer=setTimeout(()=>{if(allowed(r.target)&&!r.raf&&!r.speaking)play(r,'idle');plan(r)},1600+Math.random()*3200)}
  function amplitude(type,mode,t){
   const pulse=Math.sin(Math.PI*t),blink=Math.max(0,1-Math.abs(t-.34)/.17);
   if(type==='eye')return (mode==='tired'?Math.max(0,1-Math.abs(t-.5)/.42):blink)*.97;
@@ -91,7 +91,7 @@
  function play(r,mode){
   if(!r.ready||r.speaking||!allowed(r.target))return;
   stop(r);r.canvas.hidden=false;
-  const start=performance.now(),duration=mode==='tired'?1250:mode==='idle'?950:mode==='entrance'?1250:1050;
+  const start=performance.now(),duration=mode==='tired'?1250:mode==='idle'?950:mode==='entrance'?1550:1250;
   let previous=-Infinity;
   function tick(now){
    if(r.dead||!allowed(r.target)){stop(r);return}
@@ -165,6 +165,7 @@
  document.addEventListener('change',e=>{if(e.target.id==='mood-select'&&e.target.value)react(document.getElementById('character-crop'),e.target.value);});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const id of ['daily-portrait','character-crop','voice-banter-portrait']){const r=rigs.get(document.getElementById(id));if(r)stop(r)}});
 })();
+
 
 
 

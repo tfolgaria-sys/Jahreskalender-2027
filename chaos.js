@@ -21,7 +21,7 @@
  function save(){try{localStorage.setItem('chaos-surprise-mode-v10',mode);localStorage.setItem('chaos-surprise-found-v10',JSON.stringify([...found]))}catch{}counter.textContent=found.size+'/'+acts.length+' überraschende Auftritte entdeckt'}
  function hide(){clearTimeout(hideTimer);if(shown){window.ChaosExtras?.unmount(shown.querySelector('.chaos-face'));shown.remove();shown=null}}
  function allowed(){return mode!=='off'&&!document.hidden&&!el('settings-dialog').open&&!el('crew-album').open}
- function schedule(delay){clearTimeout(timer);if(mode!=='off')timer=setTimeout(()=>{if(allowed())appear();schedule(mode==='wild'?22000+Math.random()*18000:65000+Math.random()*35000)},delay)}
+ function schedule(delay){clearTimeout(timer);if(mode!=='off')timer=setTimeout(()=>{if(allowed())appear();schedule(mode==='wild'?14000+Math.random()*13000:65000+Math.random()*35000)},delay)}
  function appear(force=false){
   if(!allowed()||shown)return;
   const i=force&&dialog.open&&dates[selected].getDay()===5?9:Math.floor(Math.random()*acts.length);
@@ -35,9 +35,10 @@
   const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='chaos-cameo-close';dismiss.setAttribute('aria-label','Überraschung schließen');dismiss.textContent='×';dismiss.addEventListener('click',hide);
   const speak=document.createElement('button');speak.type='button';speak.className='chaos-cameo-speak';speak.textContent='🔊 Anhören';speak.addEventListener('click',()=>window.ChaosVoice?.surprise(name,line));
   bubble.append(title,text,speak);aside.append(face,bubble,dismiss);
+  if(mode==='wild'&&Math.random()<.48){const rival=acts[(n+1+Math.floor(Math.random()*(acts.length-1)))%acts.length];const reply=document.createElement('div');reply.className='cameo-counter';const f=document.createElement('span');f.className='counter-face';portrait(f,characters.find(c=>c.name===rival[0]),true);const t=document.createElement('span');t.textContent=rival[0]+': '+['Moment! Ich war noch nicht fertig!','Und ich soll der Chaot sein?!','Das ist eine sehr kreative Ausrede.','Wer hat hier das Drehbuch verloren?'][n%4];reply.append(f,t);aside.append(reply);}
   (dialog.open?dialog:document.body).append(aside);shown=aside;found.add(name);save();
   if(armed&&!window.ChaosVoice?.isBusy()){window.ChaosWorld?.effect('figure');window.ChaosVoice?.surprise(name,line,true)}
-  hideTimer=setTimeout(hide,8500);
+  hideTimer=setTimeout(hide,mode==='wild'?10500:8500);
  }
  field.addEventListener('change',()=>{mode=field.value;hide();save();schedule(7000)});
  el('chaos-preview').addEventListener('click',()=>{if(mode==='off'){mode='wild';field.value=mode;save()}el('settings-dialog').close();setTimeout(()=>appear(true),300)});
@@ -48,3 +49,4 @@
  new MutationObserver(()=>{if(dialog.open&&selected!==lastDay){lastDay=selected;hide();schedule(mode==='wild'?6500:20000)}}).observe(el('dialog-date'),{childList:true});
  save();schedule(9500);
 })();
+

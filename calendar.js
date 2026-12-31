@@ -44,6 +44,8 @@ function characterFor(i){return characters[characterIndexFor(i)]}
 let fridayNumber=0;dates.forEach((d,i)=>{if(d.getDay()===5){quotes[i]=fridayMottos[fridayNumber++];buttons[i].classList.add('friday-joker');buttons[i].title='Stimmungsmeike – freier Freitag'}});
 function portrait(target,char,mini=false){
  window.ChaosExtras?.unmount(target);
+ window.ChaosRig?.unmount(target);
+ target.dataset.crewName=char.name;
  if(char.asset&&window.ChaosExtras?.mount(target,char,mini))return;
 
  const crop=char.bruno?[0,0,1024,1024]:(mini?char.face:char.crop),[x,y,w,h]=crop, sourceWidth=char.bruno?1024:1034;
@@ -148,6 +150,7 @@ if(systemTheme.addEventListener)systemTheme.addEventListener('change',()=>{if(!t
 else if(systemTheme.addListener)systemTheme.addListener(()=>{if(!themeOverride)applyTheme()});
 shownMonth=dates[homeIndex].getMonth();
 applyTheme();renderHome();syncIntensity();select(homeIndex);renderView();
+
 
 
 
