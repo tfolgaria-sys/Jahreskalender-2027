@@ -85,7 +85,8 @@
   const interrupters=characters.filter(c=>c.name!==lead&&!base.some(([n])=>n===c.name));
   const interrupter=interrupters[(selected+Math.floor(selected/7))%interrupters.length];
   const retorts=['Moment mal! Wer hat hier eigentlich das letzte Wort?','Halt! Ich war noch nicht fertig mit Zuhören.','Äh, ja. Kann ich jetzt auch was sagen?','Einspruch! Obwohl ich keine Ahnung habe, wogegen.','Pssst! Ich habe gerade einen Gedanken. Selten genug.','Und ich? Ich wurde offensichtlich wieder nicht gefragt.','Also wirklich! Ich komme mir hier vor wie in einer Talkshow.'];
-  const lines=[...base,[interrupter.name,retorts[selected%retorts.length]]];
+  const spoken=window.ChaosReactionManifest?.[interrupter.name]?.banter;
+  const lines=[...base,[interrupter.name,spoken?.text||retorts[selected%retorts.length]]];
   if(el('chaos-mode').value==='wild'){const other=characters.filter(c=>c.name!==lead&&!lines.some(([n])=>n===c.name));if(other.length)lines.push([other[selected%other.length].name,['Ich habe offiziell nichts verstanden. Weiter so!','Kann jemand Kekse zu diesem Drama reichen?','Das hätte auch eine E-Mail sein können. Zum Glück nicht.'][selected%3]]);}
   const frag=document.createDocumentFragment();
   for(const [name,quote] of lines){
@@ -172,6 +173,7 @@
  setInterval(()=>{if(!document.hidden)refresh()},60000);
  refresh();
 })();
+
 
 
 

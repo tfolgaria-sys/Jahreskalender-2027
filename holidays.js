@@ -53,7 +53,7 @@
  }
  function syncDay(){
   const d=dates[selected],period=runFor(d),holiday=!!period,box=el('holiday-motto');
-  box.hidden=!holiday;box.replaceChildren();if(holiday){let h=document.createElement('strong');h.textContent='🏖 Urlaubstag '+(period.offset+1)+' von '+period.length;let p=document.createElement('p');p.textContent=reply(selected);box.append(h,p)}
+  box.hidden=!holiday;box.replaceChildren();if(holiday){let h=document.createElement('strong');h.textContent='🏖 Urlaubstag '+(period.offset+1)+' von '+period.length;let p=document.createElement('p');p.textContent=reply(selected);box.append(h,p);const reaction=window.ChaosReactionManifest?.[characterFor(selected).name]?.holiday;if(reaction){const extra=document.createElement('p');extra.textContent=reaction.text;box.append(extra)}}
   el('motto-scene').classList.toggle('holiday-scene',holiday);
   el('daily-home').classList.toggle('holiday-home',days.has(iso(dates[homeIndex])));
  }
@@ -64,5 +64,6 @@
  new MutationObserver(syncDay).observe(el('dialog-date'),{childList:true});
  render();
 })();
+
 
 

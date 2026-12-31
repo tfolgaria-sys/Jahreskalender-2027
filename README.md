@@ -104,3 +104,9 @@ Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzun
 - Im Album: Memory mit 6 oder 10 Paaren, Versuchen, Bestleistung, sarkastischen Figurenkommentaren und 12 illustrierten, gemütlichen Sammelbildern. Dynamische Spielkommentare nutzen die Gerätestimme, wenn aktiviert.
 - Figuren erhalten individuelle Bewegungsmuster zusätzlich zu bestehenden Rigs und Sprite-Animationen; im wilden Modus spontan mehr Zwischenrufe und zweite Figuren im Cameo.
 - Neue Bilddateien sind komprimierte WebP-Dateien. Einstellungen für reduzierte Bewegung und Sound bleiben erhalten.
+
+
+## Version 13 – Nur echte KI-Charakterstimmen
+- Sämtliche Verwendung der Geräte-Sprachsynthese wurde entfernt. Auch alte Einstellungen zum Comic-/Systemstimmenmodus werden ignoriert. Keine Geräte-Stimme als Ausweichlösung bei Ladefehlern.
+- 365 vorhandene KI-Tagesmottos, Begrüßungen und Cameos bleiben erhalten. Zusätzlich 50 aufgezeichnete Reaktionen (je Figur falsches Paar, Treffer, Memory-Sieg, Zwischenruf, Urlaub) mit exakter Textzuordnung. Sonstige variable Kommentare bleiben sichtbar, sind aber stumm.
+- Die Stimmeneinstellungen enthalten nur die Figuren-Stimmprobe und automatisches Abspielen. Der globale Sound-Schalter stoppt auch die KI-Stimmen.
