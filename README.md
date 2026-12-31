@@ -110,3 +110,7 @@ Die Figuren stammen aus den Vorlagen des Projektinhabers. Eine gesonderte Nutzun
 - Sämtliche Verwendung der Geräte-Sprachsynthese wurde entfernt. Auch alte Einstellungen zum Comic-/Systemstimmenmodus werden ignoriert. Keine Geräte-Stimme als Ausweichlösung bei Ladefehlern.
 - 365 vorhandene KI-Tagesmottos, Begrüßungen und Cameos bleiben erhalten. Zusätzlich 50 aufgezeichnete Reaktionen (je Figur falsches Paar, Treffer, Memory-Sieg, Zwischenruf, Urlaub) mit exakter Textzuordnung. Sonstige variable Kommentare bleiben sichtbar, sind aber stumm.
 - Die Stimmeneinstellungen enthalten nur die Figuren-Stimmprobe und automatisches Abspielen. Der globale Sound-Schalter stoppt auch die KI-Stimmen.
+
+
+## Version 14 – Freche Begrüßungssticker
+Bei jedem Seitenstart erscheint genau ein zufälliger Zungenraus-Sticker der zehn Figuren aus einer von vier zufälligen Bildschirmrichtungen. Der kleine Gag dauert zwei Sekunden, verdeckt keine Bedienelemente dauerhaft und fängt keine Berührungen ab. Auch der automatisch geöffnete Tagesmotto-Dialog wird unterstützt. Bei deaktivierter bzw. reduzierter Bewegung erscheint der Sticker statisch und verschwindet nach zwei Sekunden.

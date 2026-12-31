@@ -1,0 +1,24 @@
+/* One independently loaded WebP sticker; no interaction or layout shifts. */
+.launch-sticker{
+ --dx:0px;--dy:0px;--tilt:0deg;--along:50%;
+ position:fixed;z-index:3000;pointer-events:none;user-select:none;
+ --sticker-size:min(clamp(128px,38vw,204px),42dvh);width:var(--sticker-size);aspect-ratio:var(--sprite-ratio,1);
+ background-repeat:no-repeat;background-position:center;background-size:contain;
+ margin:0;filter:drop-shadow(0 5px 8px #2c233e35);
+ animation:launchSneak 2s cubic-bezier(.27,.75,.22,1) both;
+}
+.launch-sticker[data-side=left]{left:clamp(6px,2vw,20px);top:clamp(8px,var(--along),calc(100dvh - var(--sticker-size) - 8px));--dx:-120%;--tilt:-12deg}
+.launch-sticker[data-side=right]{right:clamp(6px,2vw,20px);top:clamp(8px,var(--along),calc(100dvh - var(--sticker-size) - 8px));--dx:120%;--tilt:12deg}
+.launch-sticker[data-side=top]{top:max(8px,env(safe-area-inset-top));left:clamp(10px,var(--along),calc(100vw - var(--sticker-size) - 10px));--dy:-120%;--tilt:-7deg}
+.launch-sticker[data-side=bottom]{bottom:max(15px,env(safe-area-inset-bottom));left:clamp(10px,var(--along),calc(100vw - var(--sticker-size) - 10px));--dy:120%;--tilt:7deg}
+@keyframes launchSneak{
+ 0%{transform:translate(var(--dx),var(--dy)) rotate(var(--tilt));opacity:0}
+ 18%{opacity:1}
+ 38%{transform:translate(0,0) rotate(0) scale(1.02);opacity:1}
+ 50%{transform:translate(0,0) rotate(3deg) scale(1.035)}
+ 62%{transform:translate(0,0) rotate(-3deg) scale(1.02)}
+ 72%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+ 100%{transform:translate(var(--dx),var(--dy)) rotate(var(--tilt));opacity:0}
+}
+[data-world-motion=off] .launch-sticker{animation:none}
+@media(prefers-reduced-motion:reduce){.launch-sticker{animation:none}}
